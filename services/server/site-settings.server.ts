@@ -9,12 +9,6 @@ export interface MaintenanceStatus {
   source: "env" | "db" | "fallback"
 }
 
-/**
- * Adaptador de entrada para Server Components (equivalente al controller,
- * pero sin HTTP). Lectura cacheada: NO toca Mongo en cada request.
- * - Se invalida con revalidateTag(SITE_SETTINGS_TAG) desde el controller.
- * - `revalidate` es solo red de seguridad si alguien edita la BD a mano.
- */
 const getCachedMaintenance = unstable_cache(
   async () => {
     await connectDB()

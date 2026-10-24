@@ -1,16 +1,13 @@
 import { SeparaCitaView } from "@/app/(routes)/(public)/(posventa)/posventa/separa-tu-cita/components/Separa-Cita-View"
+import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
 import { type SEPARA_CITA_PAGE_PROPS } from "@/types"
-import type { Metadata } from "next"
 
-export const metadata: Metadata = {
-  title: "Separa tu Cita — Automotores Inka",
+export const metadata = buildPageMetadata({
+  title: "Separa tu Cita de Servicio",
   description:
-    "Agenda tu cita de servicio técnico o mantenimiento en el taller autorizado Automotores Inka más cercano. Rápido, fácil y sin colas.",
-  alternates: {
-    canonical: "https://automotoresinka.pe/servicios/separa-tu-cita",
-  },
-  robots: { index: true, follow: true },
-}
+    "Agenda online tu mantenimiento o servicio técnico en el taller autorizado Automotores Inka más cercano. Rápido, fácil y sin colas.",
+  path: "/posventa/separa-tu-cita",
+})
 
 export default async function SeparaTuCitaPage({
   searchParams,

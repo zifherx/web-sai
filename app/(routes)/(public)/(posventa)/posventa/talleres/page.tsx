@@ -1,25 +1,15 @@
 import { TalleresView } from "@/app/(routes)/(public)/(posventa)/posventa/talleres/components/Talleres-View"
 import { JsonLd } from "@/components/shared/Json-Ld"
+import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
 import { sedeServerService } from "@/services/server/sede.server"
 import { buildAutoRepairListSchema } from "@/shared/infrastructure/seo/schema/build-autorepair-schema"
-import type { Metadata } from "next"
 
-export const metadata: Metadata = {
-  title: "Nuestros Talleres — Automotores Inka",
+export const metadata = buildPageMetadata({
+  title: "Talleres Autorizados",
   description:
-    "Encuentra nuestras sedes, concesionarios y talleres autorizados Automotores Inka en todo el Perú. Filtra por ciudad o local y contáctanos.",
-  openGraph: {
-    title: "Nuestros Talleres — Automotores Inka",
-    description:
-      "Encuentra nuestras sedes y talleres autorizados en todo el Perú.",
-    url: "https://automotoresinka.pe/posventa/talleres",
-    siteName: "Automotores Inka",
-    locale: "es_PE",
-    type: "website",
-  },
-  alternates: { canonical: "https://automotoresinka.pe/posventa/talleres" },
-  robots: { index: true, follow: true },
-}
+    "Talleres autorizados Automotores Inka en Lima, Trujillo, Chimbote y Chiclayo. Filtra por ciudad, revisa horarios y contáctanos.",
+  path: "/posventa/talleres",
+})
 
 export default async function TalleresPage() {
   const sedes = await sedeServerService.getTallers().catch((err) => {

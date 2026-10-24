@@ -1,4 +1,9 @@
-import { type Step1Data, type Step2Data, type Step3Data, type Step4Data } from "@/constants"
+import {
+  type Step1Data,
+  type Step2Data,
+  type Step3Data,
+  type Step4Data,
+} from "@/constants"
 import { type GENERAL_ICON } from "@/types"
 import { type ReactNode } from "react"
 
@@ -102,7 +107,7 @@ export interface IParamsCotizacionVehicular {
   precioBase?: string
   sedeId?: string
   sedeNombre?: string
-  seceCiudad?: string
+  sedeCiudad?: string
   utm_source?: string
   utm_medium?: string
   utm_campaign?: string
