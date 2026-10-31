@@ -5,7 +5,6 @@ export interface CitaType {
   numeroDocumento: string
   celular: string
   email: string
-
   // Vehículo
   placa: string
   kilometraje: string
@@ -13,7 +12,6 @@ export interface CitaType {
   modeloId?: string
   marcaFlat: string
   modeloFlat?: string
-
   // Servicio
   sedeId: string
   ciudadSede: string

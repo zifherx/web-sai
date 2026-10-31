@@ -1,58 +1,42 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   SendLeadCorporativoEmailSchema,
   SendReclamoEmailSchema,
 } from "@/modules/email/application/dto/email.dto"
-import { emailFactory } from "@/modules/email/factories/email.factory"
-import { withRateLimitHeaders } from "@/modules/email/helpers/email.helper"
-import { emailRateLimit } from "@/modules/email/presentation/email.ratelimit"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
+import { emailFactory } from "@/modules/email/infrastructure/email.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
 import { type NextRequest } from "next/server"
 
 /**
- * POST /api/email/lead-corporativo
+ * POST /api/send-email/corporativo
  *
- * Envía email de notificación al área "Corporativo".
- * Lanza `EmailAreaNotConfiguredError` (422) si el área no está configurada.
+ * Notifica al área "Corporativo". 422 si el área no está configurada.
  */
 export function sendLeadCorporativoEmailHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await emailRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
-    const body = SendLeadCorporativoEmailSchema.parse(await req.json())
-    const useCases = emailFactory()
-    const data = await useCases.sendLeadCorporativo.execute(body)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Email corporativo enviado"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: "public", tier: "public-write" },
+    async () => {
+      const body = SendLeadCorporativoEmailSchema.parse(await req.json())
+      const data = await emailFactory().sendLeadCorporativo.execute(body)
+      return ResponseFactory.success(data, "Email corporativo enviado")
+    }
+  )
 }
 
 /**
- * POST /api/email/reclamo
+ * POST /api/send-email/reclamo
  *
- * Envía email de reclamo con PDF adjunto al área "Reclamos".
- * El PDF llega en base64 y el use-case lo convierte a Buffer.
- * Lanza `EmailAreaNotConfiguredError` (422) si el área no está configurada.
+ * Email de reclamo con PDF adjunto (base64) al área "Reclamos".
  */
 export function sendReclamoEmailHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await emailRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
-    const body = SendReclamoEmailSchema.parse(await req.json())
-    const useCases = emailFactory()
-    const data = await useCases.sendReclamo.execute(body)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Email de reclamo enviado"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: "public", tier: "public-write" },
+    async () => {
+      const body = SendReclamoEmailSchema.parse(await req.json())
+      const data = await emailFactory().sendReclamo.execute(body)
+      return ResponseFactory.success(data, "Email de reclamo enviado")
+    }
+  )
 }

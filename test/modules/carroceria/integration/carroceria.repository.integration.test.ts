@@ -1,5 +1,5 @@
-import { MongooseCarroceriaRepository } from "@/modules/carroceria/infrastructure/mongoose/MongooseCarroceriaRepository"
-import { CarroceriaModel } from "@/modules/carroceria/infrastructure/mongoose/MongooseCarroceriaSchema"
+import { CarroceriaModel } from "@/modules/carroceria/infrastructure/mongoose/carroceria.schema"
+import { MongooseCarroceriaRepository } from "@/modules/carroceria/infrastructure/mongoose/mongoose-carroceria.repository"
 import { beforeEach, describe, expect, it } from "vitest"
 
 /**

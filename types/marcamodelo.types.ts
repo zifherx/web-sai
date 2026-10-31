@@ -3,6 +3,7 @@ import {
   type IFeature,
   type IFeatures,
   type IGaleriaItem,
+  type MarcaType,
   type VehiculoType,
 } from "@/types/api.types"
 
@@ -18,6 +19,8 @@ export type MARCA_MODELO_PAGE_PROPS = {
 export type MARCA_MODELO_VIEW_PROPS = {
   marcaSlug: string
   modeloSlug: string
+  initialVehiculo?: VehiculoType
+  initialMarca?: MarcaType
 }
 
 export type COLOR_PICKER_PROPS = {

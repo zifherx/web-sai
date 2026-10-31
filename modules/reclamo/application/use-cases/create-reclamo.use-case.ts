@@ -2,22 +2,10 @@ import {
   type CreateReclamoDTO,
   type ReclamoResponseDTO,
 } from "@/modules/reclamo/application/dtos/reclamo.dto"
-import { ReclamoMapper } from "@/modules/reclamo/application/ports/reclamo.mapper"
-import { ReclamoEntity } from "@/modules/reclamo/domain/entities/Reclamo"
-import { type IReclamoRepository } from "@/modules/reclamo/domain/repositories/IReclamoRepository"
+import { ReclamoMapper } from "@/modules/reclamo/application/reclamo.mapper"
+import { ReclamoEntity } from "@/modules/reclamo/domain/reclamo.entity"
+import { type IReclamoRepository } from "@/modules/reclamo/domain/reclamo.repository"
 
-/**
- * Caso de uso: Crear un reclamo en el Libro de Reclamaciones.
- *
- * Responsabilidades:
- * 1. Generar fecha, hora y número de reclamo (lógica delegada a la entidad)
- * 2. Calcular el correlativo a partir del último reclamo en BD
- * 3. Normalizar campos opcionales a strings vacíos para consistencia en BD
- * 4. Persistir el reclamo y retornar el DTO
- *
- * Este use-case es invocado desde un endpoint público (sin autenticación Clerk).
- * La protección contra abuso se maneja en el rate-limit tier "public-write".
- */
 export class CreateReclamoUseCase {
   constructor(private readonly repository: IReclamoRepository) {}
 

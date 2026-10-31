@@ -1,4 +1,4 @@
-import { MediaFile } from "@/modules/media/domain/entities/MediaFile"
+import { MediaFile } from "@/modules/media/domain/entities/media-file.entity"
 import type { MediaRecordDocument } from "@/modules/media/infrastructure/mongoose/media-record.schema"
 
 export class MongooseMediaMapper {

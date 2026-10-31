@@ -1,4 +1,3 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   CreateLegalPromotionSchema,
   LegalSlugParamSchema,
@@ -24,7 +23,8 @@ import { buildLegalSeed } from "@/modules/legal/infrastructure/seed/legal-seed.d
 import { type ContentAuthor } from "@/shared/domain/content-versioning/versioned-content"
 import { type PermissionRequest } from "@/shared/infrastructure/auth/permissions"
 import { toContentAuthor } from "@/shared/infrastructure/auth/require-permission"
-import { apiHandler } from "@/shared/presentation/api-handler"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
 import { type NextRequest } from "next/server"
 
 /**

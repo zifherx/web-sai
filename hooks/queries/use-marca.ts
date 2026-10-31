@@ -1,5 +1,6 @@
 import { marcaKeys } from "@/hooks/query-keys"
 import { marcaService } from "@/services/marca.service"
+import { type MarcaType } from "@/types"
 import { useQuery } from "@tanstack/react-query"
 
 export function useMarcas() {
@@ -26,11 +27,15 @@ export function useMarca(id: string) {
   })
 }
 
-export function useMarcaBySlug(slug: string) {
+export function useMarcaBySlug(
+  slug: string,
+  options?: { initialData?: MarcaType }
+) {
   return useQuery({
     queryKey: marcaKeys.slug(slug),
     queryFn: () => marcaService.getBySlug(slug),
     enabled: Boolean(slug),
     staleTime: 1000 * 60 * 5,
+    initialData: options?.initialData,
   })
 }

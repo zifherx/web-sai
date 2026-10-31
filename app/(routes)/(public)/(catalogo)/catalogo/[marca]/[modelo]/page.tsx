@@ -1,7 +1,8 @@
 import { MarcaModeloView } from "@/app/(routes)/(public)/(catalogo)/catalogo/[marca]/[modelo]/components/Marca-Modelo-View"
 import { JsonLd } from "@/components/shared/Json-Ld"
 import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
-import { marcaService, vehiculoService } from "@/services"
+import { marcaServerService } from "@/services/server/marca.server"
+import { vehiculoServerService } from "@/services/server/vehiculo.server"
 import { buildVehicleSchema } from "@/shared/infrastructure/seo/schema/build-schema"
 import { type MARCA_MODELO_PAGE_PROPS } from "@/types"
 import { isAxiosError } from "axios"
@@ -12,8 +13,8 @@ import { cache } from "react"
 const getModeloData = cache(async (marcaSlug: string, modeloSlug: string) => {
   try {
     const [vehiculo, marca] = await Promise.all([
-      vehiculoService.getBySlug(modeloSlug),
-      marcaService.getBySlug(marcaSlug),
+      vehiculoServerService.getBySlug(modeloSlug),
+      marcaServerService.getBySlug(marcaSlug),
     ])
 
     return { vehiculo, marca }
@@ -48,7 +49,12 @@ export default async function MarcaModeloPage({
   return (
     <>
       <JsonLd data={buildVehicleSchema(vehiculo, marca.name, marcaSlug)} />
-      <MarcaModeloView marcaSlug={marcaSlug} modeloSlug={modeloSlug} />
+      <MarcaModeloView
+        marcaSlug={marcaSlug}
+        modeloSlug={modeloSlug}
+        initialVehiculo={vehiculo}
+        initialMarca={marca}
+      />
     </>
   )
 }

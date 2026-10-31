@@ -13,9 +13,19 @@ import { useState } from "react"
 export function MarcaModeloView({
   marcaSlug,
   modeloSlug,
+  initialVehiculo,
+  initialMarca,
 }: MARCA_MODELO_VIEW_PROPS) {
-  const { data: vehiculo, isLoading, isError } = useVehiculoBySlug(modeloSlug)
-  const { data: marca } = useMarcaBySlug(marcaSlug)
+  const {
+    data: vehiculo,
+    isLoading,
+    isError,
+  } = useVehiculoBySlug(modeloSlug, {
+    initialData: initialVehiculo,
+  })
+  const { data: marca } = useMarcaBySlug(marcaSlug, {
+    initialData: initialMarca,
+  })
 
   const [colorActivo, setColorActivo] = useState<IColor | null>(null)
   const imagenActiva = colorActivo?.carColor ?? vehiculo?.imageUrl ?? ""

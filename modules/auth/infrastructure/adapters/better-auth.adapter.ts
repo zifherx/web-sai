@@ -2,12 +2,12 @@
 import {
   type IAuthPort,
   type SignUpInput,
-} from "@/modules/auth/application/ports/i-auth.port"
+} from "@/modules/auth/application/ports/auth.port"
 import {
   CredencialesInvalidasError,
   UsuarioYaExisteError,
-} from "@/modules/auth/domain/errors/auth-errors"
-import { auth } from "@/modules/auth/infrastructure/config/better-auth.config"
+} from "@/modules/auth/domain/auth-errors"
+import { auth } from "@/shared/infrastructure/auth/better-auth.config"
 
 export class BetterAuthAdapter implements IAuthPort {
   async signIn(email: string, password: string) {

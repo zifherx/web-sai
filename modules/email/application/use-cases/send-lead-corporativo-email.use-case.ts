@@ -5,16 +5,10 @@ import {
 import {
   EmailAreaNotConfiguredError,
   EmailSendError,
-} from "@/modules/email/domain/errors/EmailDomainError"
-import { type IEmailPort } from "@/modules/email/domain/repository/IEmailRepository"
-import { type ISystemEmailRepository } from "@/modules/system-email/domain/repositories/ISystemEmailRepository"
+} from "@/modules/email/domain/email.errors"
+import { type IEmailPort } from "@/modules/email/domain/email.repository"
+import { type ISystemEmailRepository } from "@/modules/system-email/domain/system-email.repository"
 
-/**
- * Caso de uso: Enviar email de notificación de lead corporativo al área.
- *
- * Resuelve el email del área "Corporativo" desde SystemEmail antes de enviar.
- * Lanza `EmailAreaNotConfiguredError` (422) si el área no está configurada.
- */
 export class SendLeadCorporativoEmailUseCase {
   constructor(
     private readonly emailPort: IEmailPort,

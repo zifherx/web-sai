@@ -2,9 +2,9 @@ import {
   type LoginInput,
   type LoginOutput,
 } from "@/modules/auth/application/dto/login.dto"
-import { type IAuthPort } from "@/modules/auth/application/ports/i-auth.port"
-import { type IUserRepository } from "@/modules/auth/application/ports/i-user-repository.port"
-import { CredencialesInvalidasError } from "@/modules/auth/domain/errors/auth-errors"
+import { type IAuthPort } from "@/modules/auth/application/ports/auth.port"
+import { type IUserRepository } from "@/modules/auth/application/ports/user-repository.port"
+import { CredencialesInvalidasError } from "@/modules/auth/domain/auth-errors"
 
 export class LoginUseCase {
   constructor(

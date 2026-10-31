@@ -1,12 +1,12 @@
+import { CitaMapper } from "@/modules/cita/application/cita.mapper"
 import {
   type CitaFiltersDTO,
   type CitaResponseDTO,
 } from "@/modules/cita/application/dto/cita.dto"
-import { CitaMapper } from "@/modules/cita/application/ports/cita.mapper"
 import {
   type CitaFilters,
   type ICitaRepository,
-} from "@/modules/cita/domain/repository/ICitaRepository"
+} from "@/modules/cita/domain/cita.repository"
 
 export class GetAllCitasUseCase {
   constructor(private readonly repository: ICitaRepository) {}

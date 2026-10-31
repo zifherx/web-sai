@@ -1,20 +1,13 @@
+import { BitacoraMapper } from "@/modules/bitacora/application/bitacora.mapper"
 import {
   type BitacoraFiltersDTO,
   type BitacoraResponseItemDTO,
 } from "@/modules/bitacora/application/dto/bitacora.dto"
-import { BitacoraMapper } from "@/modules/bitacora/application/ports/bitacora.mapper"
 import {
   type BitacoraFilters,
   type IBitacoraRepository,
-} from "@/modules/bitacora/domain/repositories/IBitacoraRepository"
+} from "@/modules/bitacora/domain/bitacora.repository"
 
-/**
- * Caso de uso para listar los registros de auditoría de llamadas a Novaly.
- * Solo CMS — datos internos de integración.
- *
- * Soporta filtros opcionales de rango de fechas y código de respuesta HTTP,
- * para facilitar la investigación de errores de integración.
- */
 export class GetAllBitacorasUseCase {
   constructor(private readonly repository: IBitacoraRepository) {}
 

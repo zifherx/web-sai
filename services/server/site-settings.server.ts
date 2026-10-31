@@ -1,4 +1,4 @@
-import { siteSettingsFactory } from "@/modules/site-settings/factories/site-settings.factory"
+import { siteSettingsFactory } from "@/modules/site-settings/infrastructure/site-settings.factory"
 import { SITE_SETTINGS_TAG } from "@/modules/site-settings/presentation/site-settings.cache"
 import { connectDB } from "@/shared/infrastructure/connection"
 import { unstable_cache } from "next/cache"

@@ -1,118 +1,68 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   CreateSystemEmailSchema,
   SystemEmailAreaSchema,
   SystemEmailIdSchema,
 } from "@/modules/system-email/application/dto/system-email.dto"
-import { systemEmailFactory } from "@/modules/system-email/factories/system-email.factory"
-import {
-  type AreaContext,
-  type IdContext,
-  resolveUserId,
-  withRateLimitHeaders,
-} from "@/modules/system-email/helpers/system-email.helper"
-import { systemEmailRateLimit } from "@/modules/system-email/presentation/system-email.ratelimit"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
+import { systemEmailFactory } from "@/modules/system-email/infrastructure/system-email.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
+import { type RouteContext } from "@/shared/presentation/http/route-context"
 import { type NextRequest } from "next/server"
 
+type IdContext = RouteContext<{ id: string }>
+type AreaContext = RouteContext<{ area: string }>
+
 /**
- * GET /api/system-emails
- *
- * Lista todos los emails del sistema (activos e inactivos).
- * Solo CMS autenticado — configuración interna.
- * Tier "cms-read" → 20 req/60s por userId.
+ * GET /api/system-email — todos los emails (activos e inactivos).
  */
 export function getAllSystemEmailsHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await systemEmailRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
-    await connectDB()
-    const useCases = systemEmailFactory()
-    const data = await useCases.getAll.execute()
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Emails de sistema obtenidos"),
-      rl.headers
-    )
+  return apiHandler(req, { access: { systemEmail: ["read"] } }, async () => {
+    const data = await systemEmailFactory().getAll.execute()
+    return ResponseFactory.success(data, "Emails de sistema obtenidos")
   })
 }
 
 /**
- * GET /api/system-emails/[id]
- *
- * Detalle de un email de sistema por ObjectId.
- * Solo CMS autenticado. Tier "cms-read".
+ * GET /api/system-email/[id]
  */
 export function getSystemEmailByIdHandler(req: NextRequest, ctx: IdContext) {
-  return withHandler(async () => {
-    const rl = await systemEmailRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
+  return apiHandler(req, { access: { systemEmail: ["read"] } }, async () => {
     const { id } = SystemEmailIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = systemEmailFactory()
-    const data = await useCases.getById.execute(id)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Email de sistema obtenido"),
-      rl.headers
-    )
+    const data = await systemEmailFactory().getById.execute(id)
+    return ResponseFactory.success(data, "Email de sistema obtenido")
   })
 }
 
 /**
- * GET /api/system-emails/area/[area]
+ * GET /api/system-email/area/[area]
  *
- * Lookup del email activo para un área específica del sistema.
- * Solo CMS autenticado — para verificar configuración de áreas.
- * Retorna DTO reducido (solo area + email).
- * Tier "cms-read".
+ * Email activo de un área. Retorna DTO reducido (area + email).
  */
 export function getSystemEmailByAreaHandler(
   req: NextRequest,
   ctx: AreaContext
 ) {
-  return withHandler(async () => {
-    const rl = await systemEmailRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
+  return apiHandler(req, { access: { systemEmail: ["read"] } }, async () => {
     const { area } = SystemEmailAreaSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = systemEmailFactory()
-    const data = await useCases.getByArea.execute(area)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Email de área obtenido"),
-      rl.headers
-    )
+    const data = await systemEmailFactory().getByArea.execute(area)
+    return ResponseFactory.success(data, "Email de área obtenido")
   })
 }
 
 /**
- * POST /api/system-emails
- *
- * Registra un nuevo email de sistema para un área.
- * Solo CMS autenticado. Tier "authenticated" → 30 req/60s por userId.
+ * POST /api/system-email — registra un email para un área.
  */
 export function createSystemEmailHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await systemEmailRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = resolveUserId(req)
-    const body = CreateSystemEmailSchema.parse(await req.json())
-    await connectDB()
-    const useCases = systemEmailFactory()
-    const data = await useCases.create.execute(body, userId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.created(data, "Email de sistema creado"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: { systemEmail: ["create"] } },
+    async ({ sesion }) => {
+      const body = CreateSystemEmailSchema.parse(await req.json())
+      const data = await systemEmailFactory().create.execute(
+        body,
+        sesion.usuarioId
+      )
+      return ResponseFactory.created(data, "Email de sistema creado")
+    }
+  )
 }

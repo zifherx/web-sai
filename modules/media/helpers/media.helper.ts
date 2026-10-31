@@ -1,4 +1,4 @@
-import { type RateLimitHeaders } from "@/lib/identity.helpers"
+import { type RateLimitHeaders } from "@/shared/presentation/http/identity.helpers"
 import { type NextResponse } from "next/server"
 
 export type IdContext = { params: Promise<{ id: string }> }

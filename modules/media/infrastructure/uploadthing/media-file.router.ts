@@ -1,6 +1,6 @@
-import { auth } from "@/modules/auth/infrastructure/config/better-auth.config"
 import { RegisterUploadedFileUseCase } from "@/modules/media/application/use-cases"
 import { MongooseMediaRepository } from "@/modules/media/infrastructure/mongoose/mongoose-media.repository"
+import { auth } from "@/shared/infrastructure/auth/better-auth.config"
 import { connectDB } from "@/shared/infrastructure/connection"
 import { createUploadthing, type FileRouter } from "uploadthing/next"
 

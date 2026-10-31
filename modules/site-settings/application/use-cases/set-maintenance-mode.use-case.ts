@@ -2,8 +2,8 @@ import {
   type SetMaintenanceModeDto,
   type SiteSettingsResponseDTO,
 } from "@/modules/site-settings/application/dto/site-settings.dto"
-import { SiteSettingsMapper } from "@/modules/site-settings/application/ports/site-settings.mapper"
-import { type ISiteSettingsRepository } from "@/modules/site-settings/domain/repositories/site-settings.repository"
+import { SiteSettingsMapper } from "@/modules/site-settings/application/site-settings.mapper"
+import { type ISiteSettingsRepository } from "@/modules/site-settings/domain/site-settings.repository"
 import { type ContentAuthor } from "@/shared/domain/content-versioning/versioned-content"
 
 export class SetMaintenanceModeUseCase {

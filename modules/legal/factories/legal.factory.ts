@@ -28,7 +28,7 @@ import { MongooseVehicleLegalNotesReader } from "@/modules/legal/infrastructure/
 import {
   VehiculoModel,
   type VehiculoDocument,
-} from "@/modules/vehiculo/infrastructure/mongoose/MongooseVehiculoSchema"
+} from "@/modules/vehiculo/infrastructure/mongoose/vehiculo.schema"
 import { NextContentCache } from "@/shared/infrastructure/cache/next-content-cache.adapter"
 import { ContentRevisionModel } from "@/shared/infrastructure/content-versioning/mongoose/content-revision.schema"
 import { MongooseContentRevisionRepository } from "@/shared/infrastructure/content-versioning/mongoose/mongoose-content-revision.repository"

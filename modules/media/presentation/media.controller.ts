@@ -1,4 +1,3 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   AssignManySchema,
   AssignSchema,
@@ -6,7 +5,7 @@ import {
   EntityQuerySchema,
   RenameSchema,
 } from "@/modules/media/application/dtos/media.dto"
-import { type EntityType } from "@/modules/media/domain/entities/MediaFile"
+import { type EntityType } from "@/modules/media/domain/entities/media-file.entity"
 import { mediaFactory } from "@/modules/media/factories/media.factory"
 import {
   type IdContext,
@@ -16,6 +15,7 @@ import { parseMediaQueryParams } from "@/modules/media/helpers/parse-media-query
 import { mediaRateLimit } from "@/modules/media/presentation/media.ratelimit"
 import { resolveUserId } from "@/shared/infrastructure/auth/resolve-user-id"
 import { connectDB } from "@/shared/infrastructure/connection"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
 import { withHandler } from "@/shared/presentation/with-handler"
 import { type NextRequest } from "next/server"
 

@@ -1,7 +1,7 @@
 import type {
   EntityType,
   FieldName,
-} from "@/modules/media/domain/entities/MediaFile"
+} from "@/modules/media/domain/entities/media-file.entity"
 import z from "zod"
 
 const entityTypeEnum = z.enum([

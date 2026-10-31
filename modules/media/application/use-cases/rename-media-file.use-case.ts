@@ -4,8 +4,8 @@ import {
 } from "@/modules/media/application/dtos/media.dto"
 import { MediaFileMapper } from "@/modules/media/application/ports/media-file.mapper"
 import { MediaFileNotFoundError } from "@/modules/media/domain/errors/media-domain.error"
-import { type IMediaRepository } from "@/modules/media/domain/repositories/IMediaRepository"
 import { type IStorageService } from "@/modules/media/domain/repositories/IStorageService"
+import { type IMediaRepository } from "@/modules/media/domain/repositories/media,repository"
 
 export class RenameMediaFileUseCase {
   constructor(

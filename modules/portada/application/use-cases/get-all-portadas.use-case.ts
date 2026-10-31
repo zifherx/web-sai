@@ -1,6 +1,6 @@
-import { type PortadaResponseDTO } from "@/modules/portada/application/dtos/portada.dto"
-import { PortadaMapper } from "@/modules/portada/application/ports/portada.mapper"
-import { type IPortadaRepository } from "@/modules/portada/domain/repositories/IPortadaRepository"
+import { type PortadaResponseDTO } from "@/modules/portada/application/dto/portada.dto"
+import { PortadaMapper } from "@/modules/portada/application/portada.mapper"
+import { type IPortadaRepository } from "@/modules/portada/domain/portada.repository"
 
 export class GetAllPortadasUseCase {
   constructor(private readonly repository: IPortadaRepository) {}

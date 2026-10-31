@@ -1,5 +1,5 @@
 import type { MediaFileResponseDto } from "@/modules/media/application/dtos/media.dto"
-import type { MediaFile } from "@/modules/media/domain/entities/MediaFile"
+import type { MediaFile } from "@/modules/media/domain/entities/media-file.entity"
 
 export class MediaFileMapper {
   static toResponseDto(entity: MediaFile): MediaFileResponseDto {

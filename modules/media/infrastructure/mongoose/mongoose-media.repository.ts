@@ -1,9 +1,9 @@
-import type { MediaFile } from "@/modules/media/domain/entities/MediaFile"
+import type { MediaFile } from "@/modules/media/domain/entities/media-file.entity"
 import { MediaFileNotFoundError } from "@/modules/media/domain/errors/media-domain.error"
 import type {
   FindManyFilters,
   IMediaRepository,
-} from "@/modules/media/domain/repositories/IMediaRepository"
+} from "@/modules/media/domain/repositories/media,repository"
 import { MediaRecordModel } from "@/modules/media/infrastructure/mongoose/media-record.schema"
 import { MongooseMediaMapper } from "@/modules/media/infrastructure/mongoose/mongoose-media.mapper"
 

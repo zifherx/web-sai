@@ -3,7 +3,7 @@ import {
   CarroceriaNotFoundError,
   CarroceriaUnauthorizedError,
   CarroceriaValidationError,
-} from "@/modules/carroceria/domain/errors/CarroceriaDomainError"
+} from "@/modules/carroceria/domain/carroceria.errors"
 import { DomainError } from "@/shared/domain/domain.error"
 import { describe, expect, it } from "vitest"
 

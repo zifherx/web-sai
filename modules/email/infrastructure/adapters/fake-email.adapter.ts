@@ -1,10 +1,10 @@
-import { type IEmailPort } from "@/modules/email/domain/repository/IEmailRepository"
+import { type IEmailPort } from "@/modules/email/domain/email.repository"
 import {
   type SendCitaEmailParams,
   type SendEmailResult,
   type SendLeadCorporativoEmailParams,
   type SendReclamoEmailParams,
-} from "@/modules/email/domain/types/EmailTypes"
+} from "@/modules/email/domain/email.types"
 
 export class FakeEmailAdapter implements IEmailPort {
   async sendCita(params: SendCitaEmailParams): Promise<SendEmailResult> {

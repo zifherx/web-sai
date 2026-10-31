@@ -1,5 +1,5 @@
-import { applyRateLimit } from "@/lib/rate-limit.guard"
-import { type RateLimitTier } from "@/lib/rate-limit.middleware"
+import { type RateLimitTier } from "@/shared/infrastructure/rate-limit/rate-limit.middleware"
+import { applyRateLimit } from "@/shared/presentation/http/rate-limit.guard"
 import { type NextRequest } from "next/server"
 
 function resolveMediaTier(req: NextRequest): RateLimitTier {

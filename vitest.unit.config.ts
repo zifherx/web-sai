@@ -1,14 +1,6 @@
 import tsconfigPaths from "vite-tsconfig-paths"
 import { defineConfig } from "vitest/config"
 
-/**
- * Proyecto: Unit Test — WEB SAI
- *
- * Cubre: entities, value-objects, errors, use-cases, mappers.
- * Sin BD — repositorios mockeados con vi.fn().
- *
- * Convención: **\/*.unit.test.ts
- */
 export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
