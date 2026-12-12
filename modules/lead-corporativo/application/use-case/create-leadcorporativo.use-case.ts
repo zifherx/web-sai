@@ -2,19 +2,9 @@ import {
   type CreateLeadCorporativoDTO,
   type LeadCorporativoResponseDTO,
 } from "@/modules/lead-corporativo/application/dto/lead-corporativo.dto"
-import { LeadCorporativoMapper } from "@/modules/lead-corporativo/application/mapper/lead-corporativo.mapper"
-import { type ILeadCorporativoRepository } from "@/modules/lead-corporativo/domain/repositories/ILeadCorporativoRepository"
+import { LeadCorporativoMapper } from "@/modules/lead-corporativo/application/lead-corporativo.mapper"
+import { type ILeadCorporativoRepository } from "@/modules/lead-corporativo/domain/lead-corporativo.repository"
 
-/**
- * Caso de uso: Registrar un nuevo lead corporativo.
- *
- * Endpoint PÚBLICO — accesible sin autenticación desde el formulario B2B
- * del frontend. La protección anti-spam se delega al tier "public-write"
- * del rate limiter (10 req/60s por IP).
- *
- * `marcaId` puede llegar vacío (el formulario no obliga a seleccionar marca).
- * El repositorio lo persiste como `null` en MongoDB si es string vacío.
- */
 export class CreateLeadCorporativoUseCase {
   constructor(private readonly repository: ILeadCorporativoRepository) {}
 

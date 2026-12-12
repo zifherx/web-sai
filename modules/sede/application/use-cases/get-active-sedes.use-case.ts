@@ -2,11 +2,11 @@ import type {
   SedeFiltersDTO,
   SedeResponseDTO,
 } from "@/modules/sede/application/dtos/sede.dto"
-import { SedeMapper } from "@/modules/sede/application/ports/sede.mapper"
+import { SedeMapper } from "@/modules/sede/application/sede.mapper"
 import type {
   ISedeRepository,
   SedeFilters,
-} from "@/modules/sede/domain/repositories/ISedeRepository"
+} from "@/modules/sede/domain/sede.repository"
 
 type ActiveFiltersDTO = Omit<SedeFiltersDTO, "isActive">
 

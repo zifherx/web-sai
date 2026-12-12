@@ -12,7 +12,6 @@ export const CreateReclamoSchema = z.object({
   provincia: z.string().optional().default(""),
   distrito: z.string().optional().default(""),
   direccion: z.string().optional().default(""),
-
   // 2. Bien
   tipoBien: z.string().min(1, "El tipo de bien es requerido"),
   vin: z.string().optional().default(""),
@@ -23,13 +22,11 @@ export const CreateReclamoSchema = z.object({
   moneda: z.string().optional().default("pen"),
   importeBien: z.coerce.number().min(0).default(0),
   descripcionBien: z.string().min(1).max(220),
-
   // 3. Reclamo
   tipoSolicitud: z.string().min(1),
   detalleSolicitud: z.string().min(10).max(500),
   pedidoSolicitud: z.string().min(10).max(500),
   isConforme: z.boolean(),
-
   // Generales
   razonSocial: z.string().optional(),
   rucEmpresa: z.string().optional(),
@@ -48,8 +45,6 @@ export const ReclamoFiltersSchema = z.object({
 export type CreateReclamoDTO = z.infer<typeof CreateReclamoSchema>
 export type ReclamoFiltersDTO = z.infer<typeof ReclamoFiltersSchema>
 
-// ─── DTO de respuesta ─────────────────────────────────────────
-
 export type ReclamoResponseDTO = {
   // Generado por el BE
   id: string
@@ -58,7 +53,6 @@ export type ReclamoResponseDTO = {
   numeroReclamo: string
   createdAt?: string
   updatedAt?: string
-
   // Consumidor
   nombres: string
   apellidos: string
@@ -70,12 +64,10 @@ export type ReclamoResponseDTO = {
   numeroDocumento: string
   email?: string
   celular: string
-
   // Sede
   sedeCodexHR: string
   sedeCompra: string
   sedeDireccion: string
-
   // Bien
   tipoBien: string
   vin: string
@@ -83,13 +75,11 @@ export type ReclamoResponseDTO = {
   descripcionBien: string
   moneda: string
   importeBien: number
-
   // Reclamo
   tipoSolicitud: string
   detalleSolicitud: string
   pedidoSolicitud: string
   isConforme: boolean
-
   // Datos de la empresa
   razonSocial?: string
   rucEmpresa?: string

@@ -1,13 +1,14 @@
 import { ReclamoGraciasView } from "@/app/(routes)/(public)/(reclamos)/libro-de-reclamaciones/gracias/components/Reclamo-Gracias-View"
+import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
 import { type GRACIAS_PAGE_RECLAMO_PROPS } from "@/types"
-import type { Metadata } from "next"
 
-export const metadata: Metadata = {
-  title: "Reclamo Registrado — Automotores Inka",
+export const metadata = buildPageMetadata({
+  title: "Reclamo Registrado",
   description:
-    "Tu reclamo ha sido registrado exitosamente. Te contactaremos a la brevedad.",
-  robots: { index: false, follow: false },
-}
+    "Tu reclamo ha sido registrado exitosamente. Un asesor de Automotores Inka se pondrá en contacto contigo a la brevedad.",
+  path: "/libro-de-reclamaciones/gracias",
+  noindex: true,
+})
 
 export default async function GraciasReclamoPage({
   searchParams,

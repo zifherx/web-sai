@@ -2,12 +2,12 @@ import {
   type UpdateVehiculoDTO,
   type VehiculoResponseDTO,
 } from "@/modules/vehiculo/application/dto/vehiculo.dto"
-import { VehiculoMapper } from "@/modules/vehiculo/application/ports/vehiculo.mapper"
+import { VehiculoMapper } from "@/modules/vehiculo/application/vehiculo.mapper"
 import {
   VehiculoAlreadyExistsError,
   VehiculoNotFoundError,
-} from "@/modules/vehiculo/domain/errors/VehiculoDomainError"
-import { type IVehiculoRepository } from "@/modules/vehiculo/domain/repositories/IVehiculoRepository"
+} from "@/modules/vehiculo/domain/vehiculo.errors"
+import { type IVehiculoRepository } from "@/modules/vehiculo/domain/vehiculo.repository"
 
 export class UpdateVehiculoUseCase {
   constructor(private readonly repository: IVehiculoRepository) {}
@@ -16,7 +16,6 @@ export class UpdateVehiculoUseCase {
     id: string,
     dto: UpdateVehiculoDTO
   ): Promise<VehiculoResponseDTO> {
-    // Si se actualiza el slug, verificar que no lo use otro vehículo
     if (dto.slug) {
       const existing = await this.repository.findBySlug(dto.slug)
       if (existing && existing.id !== id) {

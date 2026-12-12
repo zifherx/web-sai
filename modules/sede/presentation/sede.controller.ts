@@ -1,4 +1,3 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   CreateSedeSchema,
   SedeFiltersSchema,
@@ -6,45 +5,30 @@ import {
   SedeSlugSchema,
   UpdateSedeSchema,
 } from "@/modules/sede/application/dtos/sede.dto"
-import { sedeFactory } from "@/modules/sede/factories/sede.factory"
-import {
-  type IdContext,
-  type MarcaContext,
-  resolveUserId,
-  type SlugContext,
-  withRateLimitHeaders,
-} from "@/modules/sede/helpers/sede.helper"
-import { sedeRateLimit } from "@/modules/sede/presentation/sede.ratelimit"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
+import { sedeFactory } from "@/modules/sede/infrastructure/sede.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
+import { type RouteContext } from "@/shared/presentation/http/route-context"
+import { withPublicCache } from "@/shared/presentation/http/with-public-cache"
 import { type NextRequest } from "next/server"
+
+type IdContext = RouteContext<{ id: string }>
+type SlugContext = RouteContext<{ slug: string }>
+type MarcaContext = RouteContext<{ marca: string }>
 
 /**
  * GET /api/sedes
  *
- * Acepta filtros via query params: ciudad, isActive, isTaller,
- * marcaVentaId, marcaTallerId. Validados con `SedeFiltersSchema`.
- *
- * Consumidores:
- *   - Frontend público / ISR → tier "public"   (100 req/60s por IP)
- *   - CMS autenticado        → tier "cms-read" (20 req/60s por userId)
+ * Filtros via query params: ciudad, isActive, isTaller, marcaVentaId,
+ * marcaTallerId. Lo consume el CMS → sin cache de CDN.
  */
 export function getAllSedesHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await sedeRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
+  return apiHandler(req, { access: { sede: ["read"] } }, async () => {
     const filtersDTO = SedeFiltersSchema.parse(
       Object.fromEntries(req.nextUrl.searchParams)
     )
-    const useCases = sedeFactory()
-    const data = await useCases.getAll.execute(filtersDTO)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Sedes obtenidas"),
-      rl.headers
-    )
+    const data = await sedeFactory().getAll.execute(filtersDTO)
+    return ResponseFactory.success(data, "Sedes obtenidas")
   })
 }
 
@@ -54,20 +38,13 @@ export function getAllSedesHandler(req: NextRequest) {
  * Solo sedes activas. Acepta los mismos filtros que getAll excepto `isActive`.
  */
 export function getActiveSedesHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await sedeRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
+  return apiHandler(req, { access: "public" }, async () => {
     const { isActive: _, ...rest } = SedeFiltersSchema.parse(
       Object.fromEntries(req.nextUrl.searchParams)
     )
-    const useCases = sedeFactory()
-    const data = await useCases.getActive.execute(rest)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Sedes activas obtenidas"),
-      rl.headers
+    const data = await sedeFactory().getActive.execute(rest)
+    return withPublicCache(
+      ResponseFactory.success(data, "Sedes activas obtenidas")
     )
   })
 }
@@ -75,68 +52,40 @@ export function getActiveSedesHandler(req: NextRequest) {
 /**
  * GET /api/sedes/talleres
  *
- * Lista sedes que operan como taller de servicio (isTaller=true, isActive=true).
- * Endpoint dedicado para el buscador de talleres del frontend.
+ * Sedes que operan como taller (isTaller=true, isActive=true).
  */
 export function getTalleresHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await sedeRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
-    const useCases = sedeFactory()
-    const data = await useCases.getTalleres.execute()
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Talleres obtenidos"),
-      rl.headers
-    )
+  return apiHandler(req, { access: "public" }, async () => {
+    const data = await sedeFactory().getTalleres.execute()
+    return withPublicCache(ResponseFactory.success(data, "Talleres obtenidos"))
   })
 }
 
 /**
  * GET /api/sedes/slug/[slug]
  *
- * Lookup por slug público. Usado en páginas de detalle del frontend
- * y en el mapa Leaflet para cargar datos de una sede específica.
+ * Lookup por slug público (páginas de detalle y mapa Leaflet).
  */
 export function getSedeBySlugHandler(req: NextRequest, ctx: SlugContext) {
-  return withHandler(async () => {
-    const rl = await sedeRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
+  return apiHandler(req, { access: "public" }, async () => {
     const { slug } = SedeSlugSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = sedeFactory()
-    const data = await useCases.getBySlug.execute(slug)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Sede obtenida"),
-      rl.headers
-    )
+    const data = await sedeFactory().getBySlug.execute(slug)
+    return withPublicCache(ResponseFactory.success(data, "Sede obtenida"))
   })
 }
 
 /**
  * GET /api/sedes/marca/[marca]
  *
- * Retorna las sedes de ventas disponibles para una marca dado su nombre.
- * El use-case resuelve nombre→slug→ID internamente. Si la marca no existe,
- * retorna lista vacía (sin error 404) — el frontend maneja "sin sedes".
+ * Sedes de venta de una marca dado su nombre. Si la marca no existe,
+ * retorna lista vacía (el frontend maneja "sin sedes").
  */
 export function getSedesByMarcaHandler(req: NextRequest, ctx: MarcaContext) {
-  return withHandler(async () => {
-    const rl = await sedeRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
+  return apiHandler(req, { access: "public" }, async () => {
     const { marca } = await ctx.params
-    await connectDB()
-    const useCases = sedeFactory()
-    const data = await useCases.getByMarca.execute(marca)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Sedes por marca obtenidas"),
-      rl.headers
+    const data = await sedeFactory().getByMarca.execute(marca)
+    return withPublicCache(
+      ResponseFactory.success(data, "Sedes por marca obtenidas")
     )
   })
 }
@@ -148,91 +97,48 @@ export function getSedesByMarcaHandler(req: NextRequest, ctx: MarcaContext) {
  * cargar el formulario de edición de una sede.
  */
 export function getSedeByIdHandler(req: NextRequest, ctx: IdContext) {
-  return withHandler(async () => {
-    const rl = await sedeRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const { sedeId } = SedeIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = sedeFactory()
-    const data = await useCases.getById.execute(sedeId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Sede obtenida"),
-      rl.headers
-    )
+  return apiHandler(req, { access: { sede: ["read"] } }, async () => {
+    const { id } = SedeIdSchema.parse(await ctx.params)
+    const data = await sedeFactory().getById.execute(id)
+    return ResponseFactory.success(data, "Sede obtenida")
   })
 }
 
 /**
- * POST /api/sedes
- *
- * Crea una nueva sede. Solo CMS autenticado.
- * Tier "authenticated" → 30 req/60s por userId.
+ * POST /api/sede — solo CMS autenticado.
  */
 export function createSedeHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await sedeRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = resolveUserId(req)
-    const body = CreateSedeSchema.parse(await req.json())
-    await connectDB()
-    const useCases = sedeFactory()
-    const data = await useCases.create.execute(body, userId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.created(data, "Sede creada"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: { sede: ["create"] } },
+    async ({ sesion }) => {
+      const body = CreateSedeSchema.parse(await req.json())
+      const data = await sedeFactory().create.execute(body, sesion.usuarioId)
+      return ResponseFactory.created(data, "Sede creada")
+    }
+  )
 }
 
 /**
- * PATCH /api/sedes/[id]
- *
- * Actualización parcial — todos los campos son opcionales.
+ * PATCH /api/sede/[id] — actualización parcial, solo CMS autenticado.
  * Valida unicidad de slug excluyendo el propio registro.
- * Solo CMS autenticado. Tier "authenticated".
  */
 export function updateSedeHandler(req: NextRequest, ctx: IdContext) {
-  return withHandler(async () => {
-    const rl = await sedeRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = resolveUserId(req)
-    const { sedeId } = SedeIdSchema.parse(await ctx.params)
+  return apiHandler(req, { access: { sede: ["update"] } }, async () => {
+    const { id } = SedeIdSchema.parse(await ctx.params)
     const body = UpdateSedeSchema.parse(await req.json())
-    await connectDB()
-    const useCases = sedeFactory()
-    const data = await useCases.update.execute(sedeId, body)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Sede actualizada"),
-      rl.headers
-    )
+    const data = await sedeFactory().update.execute(id, body)
+    return ResponseFactory.success(data, "Sede actualizada")
   })
 }
 
 /**
- * DELETE /api/sedes/[id]
- *
- * Eliminación física. Solo CMS autenticado. Tier "authenticated".
+ * DELETE /api/sede/[id] — eliminación física, solo CMS autenticado.
  */
 export function deleteSedeHandler(req: NextRequest, ctx: IdContext) {
-  return withHandler(async () => {
-    const rl = await sedeRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
-    const { sedeId } = SedeIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = sedeFactory()
-    const data = await useCases.delete.execute(sedeId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Sede eliminada"),
-      rl.headers
-    )
+  return apiHandler(req, { access: { sede: ["delete"] } }, async () => {
+    const { id } = SedeIdSchema.parse(await ctx.params)
+    const data = await sedeFactory().delete.execute(id)
+    return ResponseFactory.success(data, "Sede eliminada")
   })
 }

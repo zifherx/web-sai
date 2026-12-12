@@ -1,5 +1,5 @@
 import { toGlobalPlain } from "@/lib/global.functions"
-import { sedeFactory } from "@/modules/sede/factories/sede.factory"
+import { sedeFactory } from "@/modules/sede/infrastructure/sede.factory"
 import { connectDB } from "@/shared/infrastructure/connection"
 import type { ISedeFilters, SedeType } from "@/types"
 import "server-only"

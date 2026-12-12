@@ -1,7 +1,7 @@
 import type {
   EntityType,
   FieldName,
-} from "@/modules/media/domain/entities/MediaFile"
+} from "@/modules/media/domain/entities/media-file.entity"
 import { MediaDomainError } from "@/modules/media/domain/errors/media-domain.error"
 
 const DEFAULT_FIELD_BY_ENTITY: Record<EntityType, FieldName> = {

@@ -1,7 +1,7 @@
+import { CotizacionMapper } from "@/modules/cotizacion/application/cotizacion.mapper"
 import { type CotizacionResponseDTO } from "@/modules/cotizacion/application/dto/cotizacion.dto"
-import { CotizacionMapper } from "@/modules/cotizacion/application/ports/cotizacion.mapper"
-import { CotizacionNotFoundError } from "@/modules/cotizacion/domain/errors/CotizacionDomainError"
-import { type ICotizacionRepository } from "@/modules/cotizacion/domain/repository/ICotizacionRepository"
+import { CotizacionNotFoundError } from "@/modules/cotizacion/domain/cotizacion.errors"
+import { type ICotizacionRepository } from "@/modules/cotizacion/domain/cotizacion.repository"
 
 export class GetCotizacionByIdUseCase {
   constructor(private readonly repository: ICotizacionRepository) {}

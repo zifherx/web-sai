@@ -1,16 +1,12 @@
 import { PreventaMonjaroView } from "@/app/(routes)/(public)/(legal)/legal/promociones/sorteo-geely-monjaro/components/Preventa-Monjaro-View"
-import type { Metadata } from "next"
+import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
 
-export const metadata: Metadata = {
-  title: "Preventa Geely Monjaro EM-i 2027 — Automotores Inka",
+export const metadata = buildPageMetadata({
+  title: "Preventa Geely Monjaro EM-i 2027: Bases Legales",
   description:
-    "Términos y condiciones de la campaña Preventa Monjaro EM-i 2027 en Automotores Inka.",
-  alternates: {
-    canonical:
-      "https://automotoresinka.pe/legal/promociones/sorteo-geely-monjaro",
-  },
-  robots: { index: true, follow: true },
-}
+    "Términos, condiciones y vigencia de la campaña Preventa Geely Monjaro EM-i 2027 en Automotores Inka.",
+  path: "/legal/promociones/sorteo-geely-monjaro",
+})
 
 export default function SorteoPage() {
   return <PreventaMonjaroView />

@@ -1,4 +1,5 @@
-import { auth } from "@/modules/auth/infrastructure/config/better-auth.config"
+import { auth } from "@/shared/infrastructure/auth/better-auth.config"
+import { getSessionCookie } from "better-auth/cookies"
 import { type NextRequest } from "next/server"
 
 export interface SesionUsuario {
@@ -17,9 +18,13 @@ export function resolveSesion(req: NextRequest): Promise<SesionUsuario | null> {
   }
   return pending
 }
+
 async function cargarSesion(req: NextRequest): Promise<SesionUsuario | null> {
+  if (!getSessionCookie(req)) return null
+
   const session = await auth.api.getSession({ headers: req.headers })
   if (!session) return null
+
   return {
     usuarioId: session.user.id,
     nombre: session.user.name,

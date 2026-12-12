@@ -1,7 +1,7 @@
 import type {
   EntityType,
   FieldName,
-} from "@/modules/media/domain/entities/MediaFile"
+} from "@/modules/media/domain/entities/media-file.entity"
 import z from "zod"
 
 const entityTypeEnum = z.enum([
@@ -82,6 +82,10 @@ export interface PaginatedMediaResponseDto {
   limit: number
   offset: number
 }
+
+export const MediaIdSchema = z.object({
+  id: z.string().length(24, "ID de MongoDB inválido"),
+})
 
 export const EntityQuerySchema = z.object({
   entityType: entityTypeEnum,

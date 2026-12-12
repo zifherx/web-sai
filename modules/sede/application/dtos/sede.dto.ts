@@ -1,4 +1,4 @@
-import type { IMarcaRef } from "@/types"
+import { type MarcaRef } from "@/modules/sede/domain/sede.entity"
 import z from "zod"
 
 const HorarioSchema = z.object({
@@ -49,7 +49,7 @@ export const CreateSedeSchema = z.object({
 export const UpdateSedeSchema = CreateSedeSchema.partial()
 
 export const SedeIdSchema = z.object({
-  sedeId: z.string().length(24, "ID de MongoDB inválido"),
+  id: z.string().length(24, "ID de MongoDB inválido"),
 })
 
 export const SedeSlugSchema = z.object({
@@ -92,8 +92,8 @@ export type SedeResponseDTO = {
   horarioVentas: HorarioResponseDTO
   horarioTaller: HorarioResponseDTO
   linkHowArrived: string
-  marcasDisponiblesVentas: IMarcaRef[]
-  marcasDisponiblesTaller: IMarcaRef[]
+  marcasDisponiblesVentas: MarcaRef[]
+  marcasDisponiblesTaller: MarcaRef[]
   coordenadasMapa: CoordenadasResponseDTO
   celularCitas: string
   correoCitas: string

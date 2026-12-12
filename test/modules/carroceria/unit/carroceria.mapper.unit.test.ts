@@ -1,4 +1,4 @@
-import { CarroceriaMapper } from "@/modules/carroceria/application/ports/carroceria.mapper"
+import { CarroceriaMapper } from "@/modules/carroceria/application/carroceria.mapper"
 import { makeCarroceria } from "@/test/helpers/entity.factory"
 import { describe, expect, it } from "vitest"
 

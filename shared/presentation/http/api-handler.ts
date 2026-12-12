@@ -1,0 +1,61 @@
+import { ForbiddenError, UnauthorizedError } from "@/shared/domain/auth-error"
+import {
+  hasPermission,
+  type PermissionRequest,
+} from "@/shared/infrastructure/auth/permissions"
+import {
+  resolveSesion,
+  type SesionUsuario,
+} from "@/shared/infrastructure/auth/resolve-sesion"
+import { connectDB } from "@/shared/infrastructure/connection"
+import { type RateLimitTier } from "@/shared/infrastructure/rate-limit/rate-limiter"
+import {
+  applyRateLimit,
+  resolveDefaultTier,
+} from "@/shared/presentation/http/rate-limit.guard"
+import { withHandler } from "@/shared/presentation/http/with-handler"
+import { withRateLimitHeaders } from "@/shared/presentation/http/with-rate-limit.headers"
+import { type NextRequest } from "next/server"
+
+export type ApiAccess = "public" | "authenticated" | PermissionRequest
+
+export interface ApiHandlerOptions<A extends ApiAccess> {
+  access: A
+  tier?: RateLimitTier
+  db?: boolean
+}
+
+type SesionFor<A extends ApiAccess> = A extends "public"
+  ? SesionUsuario | null
+  : SesionUsuario
+
+export interface ApiContext<A extends ApiAccess> {
+  sesion: SesionFor<A>
+}
+
+export function apiHandler<A extends ApiAccess>(
+  req: NextRequest,
+  options: ApiHandlerOptions<A>,
+  action: (ctx: ApiContext<A>) => Promise<Response>
+): Promise<Response> {
+  return withHandler(async () => {
+    const sesion = await resolveSesion(req)
+
+    const tier = options.tier ?? resolveDefaultTier(req.method, sesion !== null)
+    const rl = await applyRateLimit(req, tier, sesion?.usuarioId ?? null)
+    if (!rl.allowed) return rl.response
+
+    authorize(options.access, sesion)
+
+    if (options.db !== false) await connectDB()
+    const response = await action({ sesion: sesion as SesionFor<A> })
+    return withRateLimitHeaders(response, rl.headers)
+  })
+}
+
+function authorize(access: ApiAccess, sesion: SesionUsuario | null): void {
+  if (access === "public") return
+  if (!sesion) throw new UnauthorizedError()
+  if (access === "authenticated") return
+  if (!hasPermission(sesion.rol, access)) throw new ForbiddenError()
+}

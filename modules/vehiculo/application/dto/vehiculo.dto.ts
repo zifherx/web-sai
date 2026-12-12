@@ -47,7 +47,7 @@ export const CreateVehiculoSchema = z.object({
 export const UpdateVehiculoSchema = CreateVehiculoSchema.partial()
 
 export const VehiculoIdSchema = z.object({
-  vehiculoId: z.string().length(24, "ID de MongoDB inválido"),
+  id: z.string().length(24, "ID de MongoDB inválido"),
 })
 
 export const VehiculoSlugSchema = z.object({

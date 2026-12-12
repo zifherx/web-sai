@@ -1,4 +1,4 @@
-import { CarroceriaEntity } from "@/modules/carroceria/domain/entities/Carroceria"
+import { CarroceriaEntity } from "@/modules/carroceria/domain/carroceria.entity"
 import { makeCarroceria } from "@/test/helpers/entity.factory"
 import { describe, expect, it } from "vitest"
 

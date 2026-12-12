@@ -7,11 +7,9 @@ export const CreateLeadCorporativoSchema = z.object({
   dni: z.string().optional().default(""),
   correoElectronico: z.string().email("Email inválido"),
   celular: z.string().regex(/^9\d{8}$/, "Celular inválido"),
-
   // Datos de empresa
   razonSocial: z.string().optional().default(""),
   ruc: z.string().optional().default(""),
-
   // Información adicional
   marcaId: z.string().optional().default(""),
   marcaText: z.string().optional().default(""),

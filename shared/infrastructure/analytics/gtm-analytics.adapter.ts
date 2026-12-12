@@ -12,11 +12,21 @@ declare global {
 export class GtmAnalyticsAdapter implements IAnalyticsEventPort {
   track(event: AnalyticsEvent): void {
     if (typeof window === "undefined") return
-    window.dataLayer = window.dataLayer || []
-    window.dataLayer.push({
-      event: event.name,
-      event_module: event.module,
-      ...event.payload,
-    })
+
+    const push = () => {
+      window.dataLayer = window.dataLayer || []
+      window.dataLayer.push({
+        event: event.name,
+        event_module: event.module,
+        ...event.payload,
+      })
+    }
+
+    if (document.visibilityState === "hidden") {
+      push()
+      return
+    }
+
+    requestAnimationFrame(() => setTimeout(push, 0))
   }
 }

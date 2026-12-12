@@ -1,184 +1,107 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   CreateMarcaSchema,
   MarcaIdSchema,
   MarcaSlugSchema,
   UpdateMarcaSchema,
 } from "@/modules/marca/application/dtos/marca.dto"
-import { marcaFactory } from "@/modules/marca/factories/marca.factory"
-import {
-  type RouteContext,
-  type SlugContext,
-  resolveUserId,
-  withRateLimitHeaders,
-} from "@/modules/marca/helpers/marca.helper"
-import { marcaRateLimit } from "@/modules/marca/presentation/marca.ratelimit"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
+import { marcaFactory } from "@/modules/marca/infrastructure/marca.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
+import { type RouteContext } from "@/shared/presentation/http/route-context"
+import { withPublicCache } from "@/shared/presentation/http/with-public-cache"
 import { type NextRequest } from "next/server"
 
+type IdContext = RouteContext<{ id: string }>
+type SlugContext = RouteContext<{ slug: string }>
+
 /**
- * GET /api/marcas
+ * GET /api/marca
  *
- * Acepta query params como filtros opcionales (`?isActive=true`).
- * Consumidores:
- *   - Frontend público / ISR → tier "public"   (100 req/60s por IP)
- *   - CMS autenticado        → tier "cms-read" (20 req/60s por userId)
+ * Query params como filtros opcionales (`?isActive=true`).
+ * Lo consume el CMS → sin cache de CDN.
  */
 export function getAllMarcasHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await marcaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
+  return apiHandler(req, { access: { marca: ["read"] } }, async () => {
     const filter = Object.fromEntries(req.nextUrl.searchParams)
-    const useCases = marcaFactory()
-    const data = await useCases.getAll.execute(filter)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Marcas obtenidas"),
-      rl.headers
-    )
+    const data = await marcaFactory().getAll.execute(filter)
+    return ResponseFactory.success(data, "Marcas obtenidas")
   })
 }
 
 /**
- * GET /api/marcas/active
+ * GET /api/marca/active
  *
- * Endpoint público optimizado para el frontend — solo marcas activas,
- * ordenadas por nombre. Evita filtros arbitrarios en el listado general.
+ * Solo marcas activas, ordenadas por nombre — frontend público.
  */
 export function getActiveMarcasHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await marcaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
-    const useCases = marcaFactory()
-    const data = await useCases.getActive.execute()
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Marcas activas obtenidas"),
-      rl.headers
+  return apiHandler(req, { access: "public" }, async () => {
+    const data = await marcaFactory().getActive.execute()
+    return withPublicCache(
+      ResponseFactory.success(data, "Marcas activas obtenidas")
     )
   })
 }
 
 /**
- * GET /api/marcas/[id]
+ * GET /api/marca/[id]
  *
- * Lookup por ObjectId de MongoDB. Usado principalmente desde el CMS
- * para cargar el formulario de edición de una marca específica.
+ * Lookup por ObjectId — formulario de edición del CMS.
  */
-export function getMarcaByIdHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await marcaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
+export function getMarcaByIdHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(req, { access: { marca: ["read"] } }, async () => {
     const { id } = MarcaIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = marcaFactory()
-    const data = await useCases.getById.execute(id)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Marca obtenida"),
-      rl.headers
-    )
+    const data = await marcaFactory().getById.execute(id)
+    return ResponseFactory.success(data, "Marca obtenida")
   })
 }
 
 /**
- * GET /api/marcas/slug/[slug]
+ * GET /api/marca/slug/[slug]
  *
- * Lookup por slug público. Usado desde el frontend para las páginas
- * de detalle de marca (`/marcas/toyota`). Ruta separada de `[id]`
- * para mantener semántica clara y evitar bifurcaciones en el handler.
+ * Lookup por slug público — páginas de detalle de marca.
  */
 export function getMarcaBySlugHandler(req: NextRequest, ctx: SlugContext) {
-  return withHandler(async () => {
-    const rl = await marcaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
+  return apiHandler(req, { access: "public" }, async () => {
     const { slug } = MarcaSlugSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = marcaFactory()
-    const data = await useCases.getBySlug.execute(slug)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Marca obtenida"),
-      rl.headers
-    )
+    const data = await marcaFactory().getBySlug.execute(slug)
+    return withPublicCache(ResponseFactory.success(data, "Marca obtenida"))
   })
 }
 
 /**
- * POST /api/marcas
- *
- * Crea una nueva marca. Solo CMS autenticado.
- * Tier "authenticated" → 30 req/60s por userId.
+ * POST /api/marca — solo CMS autenticado.
  */
 export function createMarcaHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await marcaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = resolveUserId(req)
-    const body = CreateMarcaSchema.parse(await req.json())
-    await connectDB()
-    const useCases = marcaFactory()
-    const data = await useCases.create.execute(body, userId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.created(data, "Marca creada"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: { marca: ["create"] } },
+    async ({ sesion }) => {
+      const body = CreateMarcaSchema.parse(await req.json())
+      const data = await marcaFactory().create.execute(body, sesion.usuarioId)
+      return ResponseFactory.created(data, "Marca creada")
+    }
+  )
 }
 
 /**
- * PATCH /api/marcas/[id]
- *
- * Actualización parcial. Todos los campos de `UpdateMarcaSchema` son opcionales.
- * Solo CMS autenticado. Tier "authenticated".
+ * PATCH /api/marca/[id] — actualización parcial, solo CMS autenticado.
  */
-export function updateMarcaHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await marcaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = resolveUserId(req)
+export function updateMarcaHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(req, { access: { marca: ["update"] } }, async () => {
     const { id } = MarcaIdSchema.parse(await ctx.params)
     const body = UpdateMarcaSchema.parse(await req.json())
-    await connectDB()
-    const useCases = marcaFactory()
-    const data = await useCases.update.execute(id, body)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Marca actualizada"),
-      rl.headers
-    )
+    const data = await marcaFactory().update.execute(id, body)
+    return ResponseFactory.success(data, "Marca actualizada")
   })
 }
 
 /**
- * DELETE /api/marcas/[id]
- *
- * Eliminación física. Solo CMS autenticado. Tier "authenticated".
+ * DELETE /api/marca/[id] — eliminación física, solo CMS autenticado.
  */
-export function deleteMarcaHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await marcaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
+export function deleteMarcaHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(req, { access: { marca: ["delete"] } }, async () => {
     const { id } = MarcaIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = marcaFactory()
-    const data = await useCases.delete.execute(id)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Marca eliminada"),
-      rl.headers
-    )
+    const data = await marcaFactory().delete.execute(id)
+    return ResponseFactory.success(data, "Marca eliminada")
   })
 }

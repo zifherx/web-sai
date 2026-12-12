@@ -1,192 +1,127 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   AssignManySchema,
   AssignSchema,
   DeleteManySchema,
   EntityQuerySchema,
+  MediaIdSchema,
   RenameSchema,
 } from "@/modules/media/application/dtos/media.dto"
-import { type EntityType } from "@/modules/media/domain/entities/MediaFile"
+import { type EntityType } from "@/modules/media/domain/entities/media-file.entity"
 import { mediaFactory } from "@/modules/media/factories/media.factory"
-import {
-  type IdContext,
-  withRateLimitHeaders,
-} from "@/modules/media/helpers/media.helper"
 import { parseMediaQueryParams } from "@/modules/media/helpers/parse-media-query-params.helper"
-import { mediaRateLimit } from "@/modules/media/presentation/media.ratelimit"
-import { resolveUserId } from "@/shared/infrastructure/auth/resolve-user-id"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
+import { type RouteContext } from "@/shared/presentation/http/route-context"
 import { type NextRequest } from "next/server"
+
+type IdContext = RouteContext<{ id: string }>
+
+/**
+ * Todos los endpoints de media son exclusivos del CMS.
+ * `apiHandler` resuelve la sesión, aplica rate limit (GET → cms-read,
+ * mutaciones → authenticated), valida el permiso `media:*` y conecta a Mongo.
+ * Sin sesión → 401 · sin permiso → 403.
+ */
 
 /**
  * GET /api/media
- * Lista archivos con filtros y paginación. Solo CMS autenticado.
+ * Lista archivos con filtros y paginación.
  */
 export function listMediaFilesHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await mediaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await resolveUserId(req)
-    await connectDB()
+  return apiHandler(req, { access: { media: ["read"] } }, async () => {
     const dto = parseMediaQueryParams(req.nextUrl.searchParams)
-    const useCases = mediaFactory()
-    const data = await useCases.list.execute(dto)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Archivos de media obtenidos"),
-      rl.headers
-    )
+    const data = await mediaFactory().list.execute(dto)
+    return ResponseFactory.success(data, "Archivos de media obtenidos")
   })
 }
 
 /**
- * GET /api/media/entity
- * Archivos asociados a una entidad concreta. Solo CMS autenticado.
- * Query params: entityType, entityId
+ * GET /api/media/entity?entityType=vehiculo&entityId=<ObjectId>
+ * Archivos asociados a una entidad concreta.
  */
 export function getMediaByEntityHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await mediaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await resolveUserId(req)
+  return apiHandler(req, { access: { media: ["read"] } }, async () => {
     const { entityType, entityId } = EntityQuerySchema.parse(
       Object.fromEntries(req.nextUrl.searchParams)
     )
-    await connectDB()
-    const useCases = mediaFactory()
-    const data = await useCases.getByEntity.execute({
+    const data = await mediaFactory().getByEntity.execute({
       entityType: entityType as EntityType,
       entityId,
     })
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Archivos de entidad obtenidos"),
-      rl.headers
-    )
+    return ResponseFactory.success(data, "Archivos de entidad obtenidos")
   })
 }
 
 /**
  * POST /api/media/assign
- * Asigna un MediaFile a una entidad. Solo CMS autenticado.
+ * Asigna un MediaFile a una entidad.
  */
 export function assignMediaFileHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await mediaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await resolveUserId(req)
+  return apiHandler(req, { access: { media: ["update"] } }, async () => {
     const body = AssignSchema.parse(await req.json())
-    await connectDB()
-    const useCases = mediaFactory()
-    const data = await useCases.assign.execute({
+    const data = await mediaFactory().assign.execute({
       mediaFileId: body.mediaFileId,
       entityType: body.entityType as EntityType,
       entityId: body.entityId,
+      fieldName: body.fieldName,
     })
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Archivo asignado correctamente"),
-      rl.headers
-    )
+    return ResponseFactory.success(data, "Archivo asignado correctamente")
   })
 }
 
 /**
- * POST /api/media/assign-many
- * Asignación masiva de archivos a una entidad. Solo CMS autenticado.
+ * POST /api/media/bulk/assign
+ * Asignación masiva de archivos a una entidad.
  */
 export function assignManyMediaFilesHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await mediaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await resolveUserId(req)
+  return apiHandler(req, { access: { media: ["update"] } }, async () => {
     const body = AssignManySchema.parse(await req.json())
-    await connectDB()
-    const useCases = mediaFactory()
-    const data = await useCases.assignMany.execute({
+    const data = await mediaFactory().assignMany.execute({
       mediaFileIds: body.mediaFileIds,
       entityType: body.entityType as EntityType,
       entityId: body.entityId,
+      fieldName: body.fieldName,
     })
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Archivos asignados correctamente"),
-      rl.headers
-    )
+    return ResponseFactory.success(data, "Archivos asignados correctamente")
   })
 }
 
 /**
  * DELETE /api/media/[id]
- * Elimina un archivo del CDN y de MongoDB. Solo CMS autenticado.
+ * Elimina un archivo del CDN y de MongoDB.
  */
 export function deleteMediaFileHandler(req: NextRequest, ctx: IdContext) {
-  return withHandler(async () => {
-    const rl = await mediaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await resolveUserId(req)
-    const { id } = await ctx.params
-    await connectDB()
-    const useCases = mediaFactory()
-    await useCases.delete.execute({ mediaFileId: id })
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(null, "Archivo eliminado correctamente"),
-      rl.headers
-    )
+  return apiHandler(req, { access: { media: ["delete"] } }, async () => {
+    const { id } = MediaIdSchema.parse(await ctx.params)
+    await mediaFactory().delete.execute({ mediaFileId: id })
+    return ResponseFactory.success(null, "Archivo eliminado correctamente")
   })
 }
 
 /**
- * DELETE /api/media/delete-many
- * Eliminación batch. Una sola llamada a UploadThing. Solo CMS autenticado.
+ * DELETE /api/media/bulk/delete
+ * Eliminación batch (una sola llamada a UploadThing).
  */
 export function deleteManyMediaFilesHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await mediaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await resolveUserId(req)
+  return apiHandler(req, { access: { media: ["delete"] } }, async () => {
     const body = DeleteManySchema.parse(await req.json())
-    await connectDB()
-    const useCases = mediaFactory()
-    await useCases.deleteMany.execute({ mediaFileIds: body.mediaFileIds })
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(null, "Archivos eliminados correctamente"),
-      rl.headers
-    )
+    await mediaFactory().deleteMany.execute({ mediaFileIds: body.mediaFileIds })
+    return ResponseFactory.success(null, "Archivos eliminados correctamente")
   })
 }
 
 /**
  * PATCH /api/media/[id]/rename
- * Renombra un archivo en UploadThing y sincroniza Mongo. Solo CMS autenticado.
+ * Renombra un archivo en UploadThing y sincroniza Mongo.
  */
 export function renameMediaFileHandler(req: NextRequest, ctx: IdContext) {
-  return withHandler(async () => {
-    const rl = await mediaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await resolveUserId(req)
-    const { id } = await ctx.params
+  return apiHandler(req, { access: { media: ["update"] } }, async () => {
+    const { id } = MediaIdSchema.parse(await ctx.params)
     const body = RenameSchema.parse(await req.json())
-    await connectDB()
-    const useCases = mediaFactory()
-    const data = await useCases.rename.execute({
+    const data = await mediaFactory().rename.execute({
       mediaFileId: id,
       fileName: body.fileName,
     })
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Archivo renombrado correctamente"),
-      rl.headers
-    )
+    return ResponseFactory.success(data, "Archivo renombrado correctamente")
   })
 }

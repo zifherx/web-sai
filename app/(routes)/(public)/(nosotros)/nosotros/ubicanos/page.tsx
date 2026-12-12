@@ -1,16 +1,15 @@
 import { UbicanosView } from "@/app/(routes)/(public)/(nosotros)/nosotros/ubicanos/components/Ubicanos-View"
 import { JsonLd } from "@/components/shared/Json-Ld"
+import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
 import { sedeServerService } from "@/services/server/sede.server"
 import { buildAutoDealerListSchema } from "@/shared/infrastructure/seo/schema/build-autodealer-schema"
-import type { Metadata } from "next"
 
-export const metadata: Metadata = {
-  title: "Red de Atención — Automotores Inka",
+export const metadata = buildPageMetadata({
+  title: "Red de Atención",
   description:
-    "Encuentra nuestras sedes, concesionarios y talleres autorizados Automotores Inka en Lima, Trujillo, Chimbote y Chiclayo. Ubica el más cercano a ti.",
-  alternates: { canonical: "https://automotoresinka.pe/nosotros/ubicanos" },
-  robots: { index: true, follow: true },
-}
+    "Encuentra nuestros concesionarios y talleres autorizados en Lima, Trujillo, Chimbote y Chiclayo. Ubica la sede de Automotores Inka más cercana a ti.",
+  path: "/nosotros/ubicanos",
+})
 
 export default async function UbicanosPage() {
   const sedes = await sedeServerService.getActive().catch((err) => {

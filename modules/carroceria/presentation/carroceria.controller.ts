@@ -1,156 +1,88 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   CarroceriaIdSchema,
   CreateCarroceriaSchema,
   UpdateCarroceriaSchema,
 } from "@/modules/carroceria/application/dto/carroceria.dto"
-import { CarroceriaUnauthorizedError } from "@/modules/carroceria/domain/errors/CarroceriaDomainError"
-import { carroceriaFactory } from "@/modules/carroceria/factories/carroceria.factory"
-import { withRateLimitHeaders } from "@/modules/carroceria/helpers/carroceria.helper"
-import { carroceriaRateLimit } from "@/modules/carroceria/presentation/carroceria.ratelimit"
-import { resolveUserId } from "@/shared/infrastructure/auth/resolve-user-id"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
+import { carroceriaFactory } from "@/modules/carroceria/infrastructure/carroceria.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
+import { type RouteContext } from "@/shared/presentation/http/route-context"
+import { withPublicCache } from "@/shared/presentation/http/with-public-cache"
 import { type NextRequest } from "next/server"
 
-type RouteContext = { params: Promise<{ id: string }> }
+type IdContext = RouteContext<{ id: string }>
 
 /**
- * GET /api/carrocerias
- *
- * Consumidores:
- *   - Frontend público / ISR → tier "public"  (100 req/60s por IP)
- *   - CMS autenticado        → tier "cms-read" (20 req/60s por userId)
+ * GET /api/carroceria — listado completo (incluye inactivas). Solo CMS.
  */
-export async function getAllCarroceriasHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await carroceriaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
+export function getAllCarroceriasHandler(req: NextRequest) {
+  return apiHandler(req, { access: { carroceria: ["read"] } }, async () => {
     const filter = Object.fromEntries(req.nextUrl.searchParams)
-    const useCases = carroceriaFactory()
-    const data = await useCases.getAll.execute(filter)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Carrocerías obtenidas"),
-      rl.headers
-    )
+    const data = await carroceriaFactory().getAll.execute(filter)
+    return ResponseFactory.success(data, "Carrocerías obtenidas")
   })
 }
 
 /**
- * GET /api/carrocerias/active
- * Devuelve únicamente las carrocerías activas.
+ * GET /api/carroceria/active — solo activas. Público, cache de CDN.
  */
 export function getActiveCarroceriasHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await carroceriaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
-    const useCases = carroceriaFactory()
-    const data = await useCases.getActive.execute()
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Carrocerías activas obtenidas"),
-      rl.headers
+  return apiHandler(req, { access: "public" }, async () => {
+    const data = await carroceriaFactory().getActive.execute()
+    return withPublicCache(
+      ResponseFactory.success(data, "Carrocerías activas obtenidas")
     )
   })
 }
 
 /**
- * GET /api/carrocerias/[id]
- * Devuelve una carrocería por su id de MongoDB.
+ * GET /api/carroceria/[id] — formulario de edición del CMS.
  */
-export function getCarroceriaByIdHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await carroceriaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const { marcaId } = CarroceriaIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = carroceriaFactory()
-    const data = await useCases.getById.execute(marcaId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Carrocería obtenida"),
-      rl.headers
-    )
+export function getCarroceriaByIdHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(req, { access: { carroceria: ["read"] } }, async () => {
+    const { id } = CarroceriaIdSchema.parse(await ctx.params)
+    const data = await carroceriaFactory().getById.execute(id)
+    return ResponseFactory.success(data, "Carrocería obtenida")
   })
 }
 
 /**
- * POST /api/carrocerias
- *
- * Solo CMS autenticado → tier "authenticated" (30 req/60s por userId).
- * Valida body con `CreateCarroceriaSchema` antes del use-case.
+ * POST /api/carroceria — permiso `carroceria:create`.
  */
 export function createCarroceriaHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await carroceriaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = await resolveUserId(req)
-    if (!userId) throw new CarroceriaUnauthorizedError()
-    const body = CreateCarroceriaSchema.parse(await req.json())
-    await connectDB()
-    const useCases = carroceriaFactory()
-    const data = await useCases.create.execute(body, userId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.created(data, "Carrocería creada"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: { carroceria: ["create"] } },
+    async ({ sesion }) => {
+      const body = CreateCarroceriaSchema.parse(await req.json())
+      const data = await carroceriaFactory().create.execute(
+        body,
+        sesion.usuarioId
+      )
+      return ResponseFactory.created(data, "Carrocería creada")
+    }
+  )
 }
 
 /**
- * PATCH /api/carrocerias/[id]
- *
- * Actualización parcial — todos los campos de `UpdateCarroceriaSchema` son opcionales.
- * Solo CMS autenticado → tier "authenticated".
+ * PATCH /api/carroceria/[id] — actualización parcial, `carroceria:update`.
  */
-export function updateCarroceriaHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await carroceriaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = await resolveUserId(req)
-    if (!userId) throw new CarroceriaUnauthorizedError()
-    const { marcaId } = CarroceriaIdSchema.parse(await ctx.params)
+export function updateCarroceriaHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(req, { access: { carroceria: ["update"] } }, async () => {
+    const { id } = CarroceriaIdSchema.parse(await ctx.params)
     const body = UpdateCarroceriaSchema.parse(await req.json())
-    await connectDB()
-    const useCases = carroceriaFactory()
-    const data = await useCases.update.execute(marcaId, body)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Carrocería actualizada"),
-      rl.headers
-    )
+    const data = await carroceriaFactory().update.execute(id, body)
+    return ResponseFactory.success(data, "Carrocería actualizada")
   })
 }
 
 /**
- * DELETE /api/carrocerias/[id]
- *
- * Eliminación física. Solo CMS autenticado → tier "authenticated".
+ * DELETE /api/carroceria/[id] — eliminación física, `carroceria:delete`.
  */
-export function deleteCarroceriaHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await carroceriaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = await resolveUserId(req)
-    if (!userId) throw new CarroceriaUnauthorizedError()
-    const { marcaId } = CarroceriaIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = carroceriaFactory()
-    const data = await useCases.delete.execute(marcaId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Carrocería eliminada"),
-      rl.headers
-    )
+export function deleteCarroceriaHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(req, { access: { carroceria: ["delete"] } }, async () => {
+    const { id } = CarroceriaIdSchema.parse(await ctx.params)
+    const data = await carroceriaFactory().delete.execute(id)
+    return ResponseFactory.success(data, "Carrocería eliminada")
   })
 }

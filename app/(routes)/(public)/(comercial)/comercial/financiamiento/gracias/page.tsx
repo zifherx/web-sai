@@ -1,13 +1,14 @@
 import { FinanciamientoGraciasView } from "@/app/(routes)/(public)/(comercial)/comercial/financiamiento/gracias/Financiamiento-Gracias-View"
+import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
 import { type FINANCIAMIENTO_GRACIAS_PAGE_PROPS } from "@/types"
-import type { Metadata } from "next"
 
-export const metadata: Metadata = {
-  title: "Cotización Registrada — Automotores Inka",
+export const metadata = buildPageMetadata({
+  title: "Cotización Registrada",
   description:
-    "Tu solicitud de cotización ha sido recibida. Un asesor de Automotores Inka se pondrá en contacto contigo a la brevedad.",
-  robots: { index: false, follow: false },
-}
+    "Tu solicitud de cotización fue recibida. Un asesor de Automotores Inka se pondrá en contacto contigo a la brevedad.",
+  path: "/comercial/financiamiento/gracias",
+  noindex: true,
+})
 
 export default async function FinanciamientoGraciasPage({
   searchParams,

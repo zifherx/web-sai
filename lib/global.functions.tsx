@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { MaintenanceToggleCard } from "@/components/modules/(site-settings-dashboard)/Maintenance-Toggle-Card"
 import { cn } from "@/lib/utils"
 import { hasPermission } from "@/shared/infrastructure/auth/permissions"

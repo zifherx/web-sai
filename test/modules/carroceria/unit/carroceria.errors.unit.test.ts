@@ -1,9 +1,9 @@
 import {
   CarroceriaAlreadyExistsError,
   CarroceriaNotFoundError,
-  CarroceriaUnauthorizedError,
   CarroceriaValidationError,
-} from "@/modules/carroceria/domain/errors/CarroceriaDomainError"
+} from "@/modules/carroceria/domain/carroceria.errors"
+import { ForbiddenError, UnauthorizedError } from "@/shared/domain/auth-error"
 import { DomainError } from "@/shared/domain/domain.error"
 import { describe, expect, it } from "vitest"
 
@@ -47,19 +47,23 @@ describe("Carroceria Domain Errors", () => {
     })
   })
 
-  describe("UnauthorizedError", () => {
-    it("tiene statusCode 401", () => {
-      const error = new CarroceriaUnauthorizedError()
-      expect(error.statusCode).toBe(401)
+  describe("Errores de autorización compartidos", () => {
+    it("UnauthorizedError tiene statusCode 401", () => {
+      expect(new UnauthorizedError().statusCode).toBe(401)
+    })
+
+    it("ForbiddenError tiene statusCode 403", () => {
+      expect(new ForbiddenError().statusCode).toBe(403)
     })
   })
 
-  describe("instanceof con withHandler", () => {
-    it("todos los errores son instancia de DomainError para el mapeo en withHandler", () => {
+  describe("instanceof para el mapeo de ResponseFactory", () => {
+    it("todos los errores son instancia de DomainError para el mapeo en ResponseFactory", () => {
       const errors = [
         new CarroceriaNotFoundError("id"),
         new CarroceriaAlreadyExistsError("slug"),
-        new CarroceriaUnauthorizedError(),
+        new UnauthorizedError(),
+        new ForbiddenError(),
         new CarroceriaValidationError("msg"),
       ]
       errors.forEach((err) => {

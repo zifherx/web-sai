@@ -1,7 +1,7 @@
 import { type SystemEmailResponseDTO } from "@/modules/system-email/application/dto/system-email.dto"
-import { SystemEmailMapper } from "@/modules/system-email/application/ports/system-email.mapper"
-import { SystemEmailNotFoundError } from "@/modules/system-email/domain/errors/SystemEmailDomainError"
-import { type ISystemEmailRepository } from "@/modules/system-email/domain/repositories/ISystemEmailRepository"
+import { SystemEmailMapper } from "@/modules/system-email/application/system-email.mapper"
+import { SystemEmailNotFoundError } from "@/modules/system-email/domain/system-email.errors"
+import { type ISystemEmailRepository } from "@/modules/system-email/domain/system-email.repository"
 
 export class GetSystemEmailByIdUseCase {
   constructor(private readonly repository: ISystemEmailRepository) {}

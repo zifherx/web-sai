@@ -2,11 +2,11 @@ import {
   type ReclamoFiltersDTO,
   type ReclamoResponseDTO,
 } from "@/modules/reclamo/application/dtos/reclamo.dto"
-import { ReclamoMapper } from "@/modules/reclamo/application/ports/reclamo.mapper"
+import { ReclamoMapper } from "@/modules/reclamo/application/reclamo.mapper"
 import {
   type IReclamoRepository,
   type ReclamoFilters,
-} from "@/modules/reclamo/domain/repositories/IReclamoRepository"
+} from "@/modules/reclamo/domain/reclamo.repository"
 
 export class GetAllReclamosUseCase {
   constructor(private readonly repository: IReclamoRepository) {}

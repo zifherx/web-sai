@@ -1,41 +1,26 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import { createUsuarioSchema } from "@/modules/auth/application/dto/create-usuario.dto"
-import { UsuariosAccesoDenegadoError } from "@/modules/auth/domain/errors/auth-errors"
-import { authFactory } from "@/modules/auth/factories/auth.factory"
-import { usuariosRateLimit } from "@/modules/auth/presentation/usuarios.ratelimit"
-import { resolveSesion } from "@/shared/infrastructure/auth/resolve-sesion"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
+import { authFactory } from "@/modules/auth/infrastructure/auth.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
 import { type NextRequest } from "next/server"
 
-async function requireAdmin(req: NextRequest) {
-  const sesion = await resolveSesion(req)
-  if (!sesion || sesion.rol !== "admin") throw new UsuariosAccesoDenegadoError()
-}
-
+/**
+ * GET /api/auth/usuarios — permiso `usuario:read`.
+ */
 export function listUsuariosHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await usuariosRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await requireAdmin(req)
-    await connectDB()
+  return apiHandler(req, { access: { usuario: ["read"] } }, async () => {
     const data = await authFactory().listUsuarios.execute()
-
     return ResponseFactory.success(data, "Usuarios obtenidos")
   })
 }
 
+/**
+ * POST /api/auth/usuarios — permiso `usuario:create`.
+ */
 export function createUsuarioHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await usuariosRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await requireAdmin(req)
+  return apiHandler(req, { access: { usuario: ["create"] } }, async () => {
     const body = createUsuarioSchema.parse(await req.json())
-    await connectDB()
     const data = await authFactory().createUsuario.execute(body)
-
     return ResponseFactory.created(data, "Usuario creado")
   })
 }

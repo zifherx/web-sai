@@ -4,9 +4,6 @@ import { defineConfig } from "vitest/config"
 export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
-    projects: [
-      "vitest.unit.config.ts",
-      // "vitest.integration.config.ts"
-    ],
+    projects: ["vitest.unit.config.ts"],
   },
 })

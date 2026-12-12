@@ -2,10 +2,8 @@ import { LoginView } from "@/app/(routes)/(auth)/login/components/Login-View"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: {
-    default: "Iniciar sesión | CMS Automotores Inka",
-    template: "",
-  },
+  title: { absolute: "Iniciar sesión | CMS Automotores Inka" },
+  robots: { index: false, follow: false },
 }
 
 export default function LoginPage() {

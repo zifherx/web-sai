@@ -33,6 +33,7 @@ export class GetPublicLegalPageUseCase {
     return LegalMapper.toPublicPageDTO(
       page,
       publication,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       promotions.filter((p: any) => p.isVisibleAt(now)),
       notes
     )

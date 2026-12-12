@@ -1,41 +1,24 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import { BitacoraFiltersSchema } from "@/modules/bitacora/application/dto/bitacora.dto"
-import { bitacoraFactory } from "@/modules/bitacora/factories/bitacora.factory"
-import {
-  resolveUserId,
-  withRateLimitHeaders,
-} from "@/modules/bitacora/helpers/bitacora.helper"
-import { bitacoraRateLimit } from "@/modules/bitacora/presentation/bitacora.ratelimit"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
+import { bitacoraFactory } from "@/modules/bitacora/infrastructure/bitacora.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
 import { type NextRequest } from "next/server"
 
 /**
- * GET /api/bitacoras
+ * GET /api/bitacora
  *
- * Lista los registros de auditoría de llamadas a Novaly.
- * Solo CMS autenticado — datos internos de integración.
- * Tier "cms-read" → 20 req/60s por userId.
+ * Registros de auditoría de llamadas a Novaly. Solo CMS autenticado.
+ * Tier por defecto con sesión: "cms-read" (20/60s por userId).
  *
- * Filtros opcionales: from, to (ISO dates), responseCode (HTTP status code).
+ * Filtros opcionales: from, to (ISO), responseCode (HTTP status).
  * Ordenados por fecha de creación descendente.
  */
 export function getAllBitacorasHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await bitacoraRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
-    await connectDB()
+  return apiHandler(req, { access: { bitacora: ["read"] } }, async () => {
     const filtersDTO = BitacoraFiltersSchema.parse(
       Object.fromEntries(req.nextUrl.searchParams)
     )
-    const useCases = bitacoraFactory()
-    const data = await useCases.getAll.execute(filtersDTO)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Bitácoras obtenidas"),
-      rl.headers
-    )
+    const data = await bitacoraFactory().getAll.execute(filtersDTO)
+    return ResponseFactory.success(data, "Bitácoras obtenidas")
   })
 }

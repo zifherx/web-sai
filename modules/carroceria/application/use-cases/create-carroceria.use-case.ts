@@ -1,11 +1,11 @@
+import { CarroceriaMapper } from "@/modules/carroceria/application/carroceria.mapper"
 import {
   type CarroceriaResponseDTO,
   type CreateCarroceriaDTO,
 } from "@/modules/carroceria/application/dto/carroceria.dto"
-import { CarroceriaMapper } from "@/modules/carroceria/application/ports/carroceria.mapper"
-import { CarroceriaEntity } from "@/modules/carroceria/domain/entities/Carroceria"
-import { CarroceriaAlreadyExistsError } from "@/modules/carroceria/domain/errors/CarroceriaDomainError"
-import { type ICarroceriaRepository } from "@/modules/carroceria/domain/repository/ICarroceriaRepository"
+import { CarroceriaEntity } from "@/modules/carroceria/domain/carroceria.entity"
+import { CarroceriaAlreadyExistsError } from "@/modules/carroceria/domain/carroceria.errors"
+import { type ICarroceriaRepository } from "@/modules/carroceria/domain/carroceria.repository"
 
 export class CreateCarroceriaUseCase {
   constructor(private readonly repository: ICarroceriaRepository) {}
