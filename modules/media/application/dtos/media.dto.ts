@@ -83,6 +83,10 @@ export interface PaginatedMediaResponseDto {
   offset: number
 }
 
+export const MediaIdSchema = z.object({
+  id: z.string().length(24, "ID de MongoDB inválido"),
+})
+
 export const EntityQuerySchema = z.object({
   entityType: entityTypeEnum,
   entityId: z.string().min(1),

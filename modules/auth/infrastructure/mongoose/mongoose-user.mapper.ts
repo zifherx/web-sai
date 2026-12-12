@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Usuario } from "@/modules/auth/domain/usuario.entity"
 import { isRolUsuario, ROL_USUARIO_DEFAULT } from "@/shared/domain/rol-usuario"
 

@@ -13,7 +13,6 @@ import {
 import { LegalSeedUnauthorizedError } from "@/modules/legal/domain/errors/legal.error"
 import { legalFactory } from "@/modules/legal/factories/legal.factory"
 import {
-  isValidSeedSecret,
   type PromotionContext,
   type PromotionRevisionContext,
   type SlugContext,
@@ -21,8 +20,9 @@ import {
 } from "@/modules/legal/helpers/legal.helper"
 import { buildLegalSeed } from "@/modules/legal/infrastructure/seed/legal-seed.data"
 import { type ContentAuthor } from "@/shared/domain/content-versioning/versioned-content"
+import { toContentAuthor } from "@/shared/infrastructure/auth/content-author"
 import { type PermissionRequest } from "@/shared/infrastructure/auth/permissions"
-import { toContentAuthor } from "@/shared/infrastructure/auth/require-permission"
+import { isValidSeedSecret } from "@/shared/infrastructure/auth/seed-secret"
 import { apiHandler } from "@/shared/presentation/http/api-handler"
 import { ResponseFactory } from "@/shared/presentation/http/response-factory"
 import { type NextRequest } from "next/server"

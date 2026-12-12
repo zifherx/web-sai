@@ -15,7 +15,7 @@ export const CreateMarcaSchema = z.object({
 export const UpdateMarcaSchema = CreateMarcaSchema.partial()
 
 export const MarcaIdSchema = z.object({
-  id: z.string().length(1, "ID de MongoDB inválido"),
+  id: z.string().length(24, "ID de MongoDB inválido"),
 })
 
 export const MarcaSlugSchema = z.object({

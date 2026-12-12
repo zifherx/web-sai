@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { type CarroceriaEntity } from "@/modules/carroceria/domain/carroceria.entity"
 import { type ICarroceriaRepository } from "@/modules/carroceria/domain/carroceria.repository"
 import { type CarroceriaDocument } from "@/modules/carroceria/infrastructure/mongoose/carroceria.schema"

@@ -1,5 +1,3 @@
-import { timingSafeEqual } from "node:crypto"
-
 export type SlugContext = { params: Promise<{ slug: string }> }
 export type PromotionContext = { params: Promise<{ promotionId: string }> }
 export type SlugRevisionContext = {

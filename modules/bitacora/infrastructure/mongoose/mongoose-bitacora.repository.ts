@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { BitacoraEntity } from "@/modules/bitacora/domain/bitacora.entity"
 import {
   type BitacoraFilters,

@@ -11,6 +11,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { Sidebar_Menu } from "@/constants/menu.constants"
+import { hasPermission } from "@/shared/infrastructure/auth/permissions"
 import { type AuthUsuario } from "@/types/auth.types"
 import { type ComponentProps } from "react"
 
@@ -20,7 +21,7 @@ interface SidebarAppProps extends ComponentProps<typeof Sidebar> {
 
 export function SiderbarApp({ usuario, ...props }: SidebarAppProps) {
   const menu = Sidebar_Menu.filter(
-    (item) => !item.roles || item.roles.includes(usuario.rol)
+    (item) => !item.permission || hasPermission(usuario.rol, item.permission)
   )
 
   return (
