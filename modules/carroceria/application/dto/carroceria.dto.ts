@@ -13,7 +13,7 @@ export const CreateCarroceriaSchema = z.object({
 export const UpdateCarroceriaSchema = CreateCarroceriaSchema.partial()
 
 export const CarroceriaIdSchema = z.object({
-  marcaId: z.string().length(24, "ID de MongoDB inválido"),
+  id: z.string().length(24, "ID de MongoDB inválido"),
 })
 
 export type CreateCarroceriaDTO = z.infer<typeof CreateCarroceriaSchema>

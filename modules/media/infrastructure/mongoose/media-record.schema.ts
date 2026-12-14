@@ -1,7 +1,7 @@
 import type {
   EntityType,
   FieldName,
-} from "@/modules/media/domain/entities/MediaFile"
+} from "@/modules/media/domain/entities/media-file.entity"
 import { type Document, model, models, Schema } from "mongoose"
 
 export interface MediaRecordDocument extends Document {

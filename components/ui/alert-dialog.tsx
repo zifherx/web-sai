@@ -1,8 +1,8 @@
 "use client"
 
-import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
+import * as React from "react"
 
 import { Button } from "@/components/ui/button"
 

@@ -1,4 +1,4 @@
-import { CarroceriaEntity } from "@/modules/carroceria/domain/entities/Carroceria"
+import { CarroceriaEntity } from "@/modules/carroceria/domain/carroceria.entity"
 
 type CarroceriaOverrides = Partial<{
   id: string

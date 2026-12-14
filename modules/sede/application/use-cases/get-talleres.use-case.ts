@@ -1,11 +1,7 @@
 import type { SedeResponseDTO } from "@/modules/sede/application/dtos/sede.dto"
-import { SedeMapper } from "@/modules/sede/application/ports/sede.mapper"
-import type { ISedeRepository } from "@/modules/sede/domain/repositories/ISedeRepository"
+import { SedeMapper } from "@/modules/sede/application/sede.mapper"
+import type { ISedeRepository } from "@/modules/sede/domain/sede.repository"
 
-/**
- * Caso de uso para listar todas las sedes que operan como taller.
- * Usado en el frontend para el buscador de talleres de servicio.
- */
 export class GetTalleresUseCase {
   constructor(private readonly repository: ISedeRepository) {}
 

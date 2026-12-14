@@ -33,7 +33,6 @@ export const CotizacionFiltersSchema = z.object({
   to: z.string().optional(),
   sedeId: z.string().optional(),
   intencionCompra: z.string().optional(),
-  // Filtros de campaña — útiles en el CMS para analizar conversiones por fuente
   utmSource: z.string().optional(),
   utmCampaign: z.string().optional(),
 })

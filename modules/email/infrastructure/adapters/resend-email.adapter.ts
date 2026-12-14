@@ -1,25 +1,17 @@
-import { type IEmailPort } from "@/modules/email/domain/repository/IEmailRepository"
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { type IEmailPort } from "@/modules/email/domain/email.repository"
 import {
   type SendCitaEmailParams,
   type SendEmailResult,
   type SendLeadCorporativoEmailParams,
   type SendReclamoEmailParams,
-} from "@/modules/email/domain/types/EmailTypes"
+} from "@/modules/email/domain/email.types"
 import { CitaEmailTemplate } from "@/modules/email/infrastructure/templates/cita-email-template"
 import { type CreateEmailOptions, Resend } from "resend"
 
 const FROM = "Automotores Inka 🤖 <bot@ziphonex.com>"
 const BCC_DEFAULT = "automotores.inka@ziphonex.com"
 
-/**
- * Adaptador de salida de email usando el SDK de Resend.
- *
- * Implementa `IEmailPort` — la interfaz que los use-cases conocen.
- * Todo el conocimiento sobre Resend, headers, BCC y adjuntos vive aquí.
- *
- * No lanza errores — retorna `SendEmailResult` con `success: false` y `error`
- * para que el use-case decida si es un error crítico o tolerable.
- */
 export class ResendEmailAdapter implements IEmailPort {
   private readonly resend: Resend
 

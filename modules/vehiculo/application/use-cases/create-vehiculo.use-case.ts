@@ -2,9 +2,9 @@ import {
   type CreateVehiculoDTO,
   type VehiculoResponseDTO,
 } from "@/modules/vehiculo/application/dto/vehiculo.dto"
-import { VehiculoMapper } from "@/modules/vehiculo/application/ports/vehiculo.mapper"
-import { VehiculoAlreadyExistsError } from "@/modules/vehiculo/domain/errors/VehiculoDomainError"
-import { type IVehiculoRepository } from "@/modules/vehiculo/domain/repositories/IVehiculoRepository"
+import { VehiculoMapper } from "@/modules/vehiculo/application/vehiculo.mapper"
+import { VehiculoAlreadyExistsError } from "@/modules/vehiculo/domain/vehiculo.errors"
+import { type IVehiculoRepository } from "@/modules/vehiculo/domain/vehiculo.repository"
 
 export class CreateVehiculoUseCase {
   constructor(private readonly repository: IVehiculoRepository) {}

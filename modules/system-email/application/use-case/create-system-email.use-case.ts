@@ -2,8 +2,8 @@ import {
   type CreateSystemEmailDTO,
   type SystemEmailResponseDTO,
 } from "@/modules/system-email/application/dto/system-email.dto"
-import { SystemEmailMapper } from "@/modules/system-email/application/ports/system-email.mapper"
-import { type ISystemEmailRepository } from "@/modules/system-email/domain/repositories/ISystemEmailRepository"
+import { SystemEmailMapper } from "@/modules/system-email/application/system-email.mapper"
+import { type ISystemEmailRepository } from "@/modules/system-email/domain/system-email.repository"
 
 export class CreateSystemEmailUseCase {
   constructor(private readonly repository: ISystemEmailRepository) {}

@@ -22,6 +22,7 @@ export const Sidebar_Menu: NavMenuItem[] = [
     icon: GalleryHorizontal,
     color: "text-indigo-600",
     hasSubmenu: false,
+    permission: { portada: ["read"] },
   },
   {
     label: "Vehículos",
@@ -29,6 +30,7 @@ export const Sidebar_Menu: NavMenuItem[] = [
     icon: Car,
     color: "text-emerald-600",
     hasSubmenu: false,
+    permission: { vehiculo: ["read"] },
   },
   {
     label: "Sedes",
@@ -36,6 +38,7 @@ export const Sidebar_Menu: NavMenuItem[] = [
     icon: Building2,
     color: "text-amber-600",
     hasSubmenu: false,
+    permission: { sede: ["read"] },
   },
   {
     label: "Reclamos",
@@ -43,6 +46,7 @@ export const Sidebar_Menu: NavMenuItem[] = [
     icon: FileText,
     color: "text-rose-600",
     hasSubmenu: false,
+    permission: { reclamo: ["read"] },
   },
   {
     label: "Usuarios",
@@ -50,6 +54,6 @@ export const Sidebar_Menu: NavMenuItem[] = [
     icon: Users,
     color: "text-violet-600",
     hasSubmenu: false,
-    roles: ["admin"], // solo admin ve este ítem en el sidebar
+    permission: { usuario: ["read"] }, // hoy solo admin (ver matriz RBAC)
   },
 ]

@@ -7,13 +7,11 @@ export interface CotizacionType {
   email: string
   usoDatosPersonales: boolean
   aceptaPromociones: boolean
-
   // Datos de la cotización (IDs directos — ya no slugs como en el legacy)
   vehiculoId: string
   sedeId: string
   ciudad: string
   intencionCompra: string
-  // [NUEVO] UTMs granulares
   utmSource?: string
   utmMedium?: string
   utmCampaign?: string
@@ -52,11 +50,9 @@ export interface NovalyPayload {
 }
 
 export interface SendToNovalyParams {
-  // Requeridos por Novaly (camposFaltantes si faltan)
   nombreCompleto: string
   correoElectronico: string
   numeroCelular: string
-  // Opcionales pero recomendados
   tipoDocumento?: string
   numeroDocumento?: string
   marcaVehiculo?: string // ← marca del vehículo (nombre, no slug)
@@ -65,7 +61,6 @@ export interface SendToNovalyParams {
   idMarca?: number // ← idNovaly de la marca
   idTienda?: number // ← idTiendaNovaly de la sede
   utmTrafico?: string
-  // [NUEVO] UTMs granulares
   utmSource?: string
   utmMedium?: string
   utmCampaign?: string
@@ -78,7 +73,6 @@ export interface CotizacionEnrichedMeta {
   idMarca: number // idNovaly de la marca
   idTienda: number // idTiendaNovaly de la sede
   utm?: string
-  // [NUEVO] UTMs granulares de campañas de marketing digital
   utmSource?: string
   utmMedium?: string
   utmCampaign?: string

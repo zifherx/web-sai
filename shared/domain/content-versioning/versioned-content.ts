@@ -28,7 +28,6 @@ export interface ContentDraft extends ContentSnapshot {
 }
 
 export interface ContentPublication extends ContentSnapshot {
-  /** Número de publicación: 1, 2, 3… */
   readonly version: number
   readonly publishedAt: Date
   readonly publishedBy: ContentAuthor
@@ -110,7 +109,6 @@ export class VersionedContent {
     }
   }
 
-  /** Vuelve el borrador a lo publicado. */
   discardDraft(author: ContentAuthor, now: Date): VersionedContent {
     if (this.published === null || !this.hasPendingChanges) {
       throw new NothingToDiscardError()

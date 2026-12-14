@@ -40,9 +40,3 @@ export class MediaDeleteFailedError extends MediaDomainError {
     this.name = "MediaDeleteFailedError"
   }
 }
-
-export class MediaUnauthorizedError extends DomainError {
-  constructor() {
-    super("No autorizado", 401)
-  }
-}

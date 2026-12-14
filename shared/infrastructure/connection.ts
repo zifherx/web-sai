@@ -1,4 +1,6 @@
-import mongoose, { connect } from "mongoose"
+/* eslint-disable no-console */
+import { attachDatabasePool } from "@vercel/functions"
+import mongoose, { connect, type ConnectOptions } from "mongoose"
 
 const MONGODB_URI = process.env.DATABASE_URL as string
 
@@ -15,6 +17,16 @@ const cached: MongooseCache = global.mongoose || { conn: null, promise: null }
 
 if (!global.mongoose) {
   global.mongoose = cached
+}
+
+const OPTIONS: ConnectOptions = {
+  bufferCommands: false,
+  maxPoolSize: 5,
+  minPoolSize: 0,
+  maxIdleTimeMS: 30_000,
+  serverSelectionTimeoutMS: 10_000,
+  socketTimeoutMS: 45_000,
+  appName: `web-sai`,
 }
 
 export async function connectDB() {
@@ -35,14 +47,8 @@ export async function connectDB() {
   }
 
   if (!cached.promise) {
-    const opts = {
-      bufferCommands: false,
-      maxPoolSize: 10,
-      serverSelectionTimeoutMS: 5_000,
-      socketTimeoutMS: 45_000,
-    }
-
-    cached.promise = connect(MONGODB_URI, opts).then((mongo) => {
+    cached.promise = connect(MONGODB_URI, OPTIONS).then((mongo) => {
+      attachDatabasePool(mongo.connection.getClient())
       console.log(`✅ MongoDB connected successfully`)
       return mongo
     })
@@ -55,7 +61,6 @@ export async function connectDB() {
     console.error(`❌ MongoDB connection error: ${err}`)
     throw err
   }
-
   return cached.conn
 }
 

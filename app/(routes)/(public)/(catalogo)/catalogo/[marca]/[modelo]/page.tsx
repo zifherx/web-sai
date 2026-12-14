@@ -1,79 +1,60 @@
 import { MarcaModeloView } from "@/app/(routes)/(public)/(catalogo)/catalogo/[marca]/[modelo]/components/Marca-Modelo-View"
 import { JsonLd } from "@/components/shared/Json-Ld"
-import { marcaService, vehiculoService } from "@/services"
+import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
+import { marcaServerService } from "@/services/server/marca.server"
+import { vehiculoServerService } from "@/services/server/vehiculo.server"
 import { buildVehicleSchema } from "@/shared/infrastructure/seo/schema/build-schema"
 import { type MARCA_MODELO_PAGE_PROPS } from "@/types"
+import { isAxiosError } from "axios"
 import { type Metadata } from "next"
+import { notFound } from "next/navigation"
 import { cache } from "react"
 
-const getVehiculo = cache((slug: string) => vehiculoService.getBySlug(slug))
-const getMarca = cache((slug: string) => marcaService.getBySlug(slug))
+const getModeloData = cache(async (marcaSlug: string, modeloSlug: string) => {
+  try {
+    const [vehiculo, marca] = await Promise.all([
+      vehiculoServerService.getBySlug(modeloSlug),
+      marcaServerService.getBySlug(marcaSlug),
+    ])
+
+    return { vehiculo, marca }
+  } catch (err) {
+    if (isAxiosError(err) && err.response?.status === 404) notFound()
+    throw err
+  }
+})
 
 export async function generateMetadata({
   params,
 }: MARCA_MODELO_PAGE_PROPS): Promise<Metadata> {
-  const { marca, modelo } = await params
+  const { marca: marcaSlug, modelo: modeloSlug } = await params
+  const { vehiculo, marca } = await getModeloData(marcaSlug, modeloSlug)
 
-  try {
-    const vehiculo = await getVehiculo(modelo)
-    const marcaData = await getMarca(marca)
+  const precio = vehiculo.precioBase.toLocaleString("en-us")
 
-    return {
-      title: `${vehiculo.name} — ${marcaData.name} | Automotores Inka`,
-      description: `Conoce el ${vehiculo.name} de ${marcaData.name}. Desde $${vehiculo.precioBase.toLocaleString()}. Cotiza ahora en Automotores Inka.`,
-      openGraph: {
-        title: `${vehiculo.name} — ${marcaData.name}`,
-        description: `Explora el ${vehiculo.name}: colores, galería y especificaciones técnicas.`,
-        images: [
-          {
-            url: vehiculo.imageUrl,
-            width: 1200,
-            height: 630,
-            alt: vehiculo.name,
-          },
-        ],
-        url: `https://automotoresinka.pe/catalogo/${marca}/${modelo}`,
-        siteName: "Automotores Inka",
-        locale: "es_PE",
-        type: "website",
-      },
-      alternates: {
-        canonical: `https://automotoresinka.pe/catalogo/${marca}/${modelo}`,
-      },
-    }
-  } catch (err) {
-    console.error(
-      `[generateMetadata] Falló para marca="${marca}" modelo="${modelo}":`,
-      err
-    )
-    return { title: "Vehículo - Automotores Inka" }
-  }
+  return buildPageMetadata({
+    title: `${marca.name} ${vehiculo.name}: Precio y Ficha Técnica`,
+    description: `Conoce el ${marca.name} ${vehiculo.name} desde US$ ${precio}`,
+    path: `/catalogo/${marcaSlug}/${modeloSlug}`,
+    image: { url: vehiculo.imageUrl, alt: `${marca.name} ${vehiculo.name}` },
+  })
 }
 
 export default async function MarcaModeloPage({
   params,
 }: MARCA_MODELO_PAGE_PROPS) {
-  const { marca, modelo } = await params
-
-  const [vehiculo, marcaData] = await Promise.all([
-    getVehiculo(modelo).catch((err) => {
-      console.error(`[MarcaModeloPage] getVehiculo("${modelo}") falló:`, err)
-      return null
-    }),
-    getMarca(marca).catch((err) => {
-      console.error(`[MarcaModeloPage] getMarca("${marca}") falló:`, err)
-      return null
-    }),
-  ])
+  const { marca: marcaSlug, modelo: modeloSlug } = await params
+  const { vehiculo, marca } = await getModeloData(marcaSlug, modeloSlug)
 
   return (
     <>
-      {vehiculo && (
-        <JsonLd
-          data={buildVehicleSchema(vehiculo, marcaData?.name ?? marca, marca)}
-        />
-      )}
-      <MarcaModeloView marcaSlug={marca} modeloSlug={modelo} />
+      <JsonLd data={buildVehicleSchema(vehiculo, marca.name, marcaSlug)} />
+      <MarcaModeloView
+        marcaSlug={marcaSlug}
+        modeloSlug={modeloSlug}
+        initialVehiculo={vehiculo}
+        initialMarca={marca}
+      />
     </>
   )
 }

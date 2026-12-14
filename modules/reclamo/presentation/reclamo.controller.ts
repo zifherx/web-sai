@@ -1,93 +1,63 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   CreateReclamoSchema,
   ReclamoFiltersSchema,
   ReclamoIdSchema,
 } from "@/modules/reclamo/application/dtos/reclamo.dto"
-import { reclamoFactory } from "@/modules/reclamo/factories/reclamo.factory"
-import {
-  resolveUserId,
-  type RouteContext,
-  withRateLimitHeaders,
-} from "@/modules/reclamo/helpers/reclamo.helper"
-import { reclamoRateLimit } from "@/modules/reclamo/presentation/reclamo.ratelimit"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
+import { reclamoFactory } from "@/modules/reclamo/infrastructure/reclamo.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
+import { type RouteContext } from "@/shared/presentation/http/route-context"
 import { type NextRequest } from "next/server"
 
+type IdContext = RouteContext<{ id: string }>
+
 /**
- * GET /api/reclamos
+ * GET /api/reclamo
  *
- * Lista todos los reclamos con filtros opcionales (tipoSolicitud, sedeCodexHR, fecha).
- * Solo CMS autenticado — los reclamos son datos sensibles de clientes.
- * Tier "authenticated" → 30 req/60s por userId.
+ * Filtros opcionales: tipoSolicitud, sedeCodexHR, fecha.
  */
 export function getAllReclamosHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await reclamoRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
-    await connectDB()
-    const filtersDTO = ReclamoFiltersSchema.parse(
-      Object.fromEntries(req.nextUrl.searchParams)
-    )
-    const useCases = reclamoFactory()
-    const data = await useCases.getAll.execute(filtersDTO)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Reclamos obtenidos"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: { reclamo: ["read"] }, tier: "authenticated" },
+    async () => {
+      const filtersDTO = ReclamoFiltersSchema.parse(
+        Object.fromEntries(req.nextUrl.searchParams)
+      )
+      const data = await reclamoFactory().getAll.execute(filtersDTO)
+      return ResponseFactory.success(data, "Reclamos obtenidos")
+    }
+  )
 }
 
 /**
- * GET /api/reclamos/[id]
- *
- * Detalle de un reclamo por ObjectId. Solo CMS autenticado.
- * Tier "authenticated" → 30 req/60s por userId.
+ * GET /api/reclamo/[id]
  */
-export function getReclamoByIdHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await reclamoRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
-    const { id } = ReclamoIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = reclamoFactory()
-    const data = await useCases.getById.execute(id)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Reclamo obtenido"),
-      rl.headers
-    )
-  })
+export function getReclamoByIdHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(
+    req,
+    { access: { reclamo: ["read"] }, tier: "authenticated" },
+    async () => {
+      const { id } = ReclamoIdSchema.parse(await ctx.params)
+      const data = await reclamoFactory().getById.execute(id)
+      return ResponseFactory.success(data, "Reclamo obtenido")
+    }
+  )
 }
 
 /**
- * POST /api/reclamos
+ * POST /api/reclamo
  *
- * Crea un nuevo reclamo en el Libro de Reclamaciones.
- * Endpoint PÚBLICO — no requiere autenticación Clerk.
- * Tier "public-write" → 10 req/60s por IP (anti-spam del formulario).
- *
- * El número de reclamo correlativo se genera automáticamente en el use-case.
+ * Crea un reclamo; el número correlativo se genera en el use-case.
  */
 export function createReclamoHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await reclamoRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const body = CreateReclamoSchema.parse(await req.json())
-    await connectDB()
-    const useCases = reclamoFactory()
-    const data = await useCases.create.execute(body)
-
-    return withRateLimitHeaders(
-      ResponseFactory.created(data, "Reclamo registrado exitosamente"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: "public", tier: "public-write" },
+    async () => {
+      const body = CreateReclamoSchema.parse(await req.json())
+      const data = await reclamoFactory().create.execute(body)
+      return ResponseFactory.created(data, "Reclamo registrado exitosamente")
+    }
+  )
 }

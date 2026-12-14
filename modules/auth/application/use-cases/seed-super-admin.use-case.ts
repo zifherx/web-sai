@@ -1,6 +1,6 @@
-import { type IAuthPort } from "@/modules/auth/application/ports/i-auth.port"
-import { type IUserRepository } from "@/modules/auth/application/ports/i-user-repository.port"
-import { SeedYaEjecutadoError } from "@/modules/auth/domain/errors/auth-errors"
+import { type IAuthPort } from "@/modules/auth/application/ports/auth.port"
+import { type IUserRepository } from "@/modules/auth/application/ports/user-repository.port"
+import { SeedYaEjecutadoError } from "@/modules/auth/domain/auth-errors"
 
 interface SeedInput {
   email: string
@@ -24,7 +24,10 @@ export class SeedSuperAdminUseCase {
       name: input.nombre,
     })
 
-    await this.userRepository.actualizarRol(usuarioId, "admin")
+    await this.userRepository.asignarAcceso(usuarioId, {
+      rol: "admin",
+      sedeId: null,
+    })
 
     return { usuarioId }
   }

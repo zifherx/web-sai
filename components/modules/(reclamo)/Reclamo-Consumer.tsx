@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 
 import { ReclamoSectionCard } from "@/components/shared/Reclamo-Section-Card"
@@ -39,7 +40,6 @@ export function ReclamoConsumer({ form }: RECLAMO_CONSUMER_PROPS) {
   const [departamentoSeleccionado, setDepartamentoSeleccionado] =
     useState<IDepartamento | null>(null)
 
-  // const tipoDocumento = watch("tipoDocumento")
   const hasContactError = (errors as any).contactInfo
 
   return (

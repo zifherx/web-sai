@@ -1,12 +1,13 @@
 import { LibroReclamacionesView } from "@/app/(routes)/(public)/(reclamos)/libro-de-reclamaciones/components/Libro-Reclamaciones-View"
-import type { Metadata } from "next"
+import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
 
-export const metadata: Metadata = {
-  title: "Libro de Reclamaciones — Automotores Inka",
+export const metadata = buildPageMetadata({
+  title: "Libro de Reclamaciones",
   description:
-    "Ingresa tu reclamo o queja de forma digital. Automotores Inka garantiza tu derecho como consumidor conforme a la Ley N° 29571.",
-  robots: { index: false, follow: false }, // no indexar formularios
-}
+    "Registra tu reclamo o queja de forma digital. Automotores Inka garantiza tu derecho como consumidor conforme a la Ley N° 29571.",
+  path: "/libro-de-reclamaciones",
+  noindex: true,
+})
 
 export default function LibroDeReclamacionesPage() {
   return <LibroReclamacionesView />

@@ -1,5 +1,5 @@
 import type { ListMediaFilesDto } from "@/modules/media/application/dtos/media.dto"
-import type { EntityType } from "@/modules/media/domain/entities/MediaFile"
+import type { EntityType } from "@/modules/media/domain/entities/media-file.entity"
 
 const VALID_ENTITY_TYPES: EntityType[] = [
   "marca",

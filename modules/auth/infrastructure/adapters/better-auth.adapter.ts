@@ -1,34 +1,33 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
   type IAuthPort,
   type SignUpInput,
-} from "@/modules/auth/application/ports/i-auth.port"
+} from "@/modules/auth/application/ports/auth.port"
 import {
   CredencialesInvalidasError,
   UsuarioYaExisteError,
-} from "@/modules/auth/domain/errors/auth-errors"
-import { auth } from "@/modules/auth/infrastructure/config/better-auth.config"
+} from "@/modules/auth/domain/auth-errors"
+import { auth } from "@/shared/infrastructure/auth/better-auth.config"
 
 export class BetterAuthAdapter implements IAuthPort {
   async signIn(email: string, password: string) {
     try {
       const result = await auth.api.signInEmail({ body: { email, password } })
       return { usuarioId: result.user.id, token: result.token }
-    } catch (err) {
+    } catch (_err) {
       throw new CredencialesInvalidasError()
     }
   }
 
-  async signUp({ email, name, password, sedeId }: SignUpInput) {
+  async signUp({ email, name, password }: SignUpInput) {
     try {
       const result = await auth.api.signUpEmail({
-        body: { email, password, name, sedeId },
+        body: { email, password, name },
       })
       return {
         usuarioId: result.user.id,
         token: result.token,
       }
-    } catch (err) {
+    } catch (_err) {
       throw new UsuarioYaExisteError(email)
     }
   }

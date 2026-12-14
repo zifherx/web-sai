@@ -2,11 +2,11 @@ import {
   type VehiculoFiltersDTO,
   type VehiculoResponseDTO,
 } from "@/modules/vehiculo/application/dto/vehiculo.dto"
-import { VehiculoMapper } from "@/modules/vehiculo/application/ports/vehiculo.mapper"
+import { VehiculoMapper } from "@/modules/vehiculo/application/vehiculo.mapper"
 import {
   type IVehiculoRepository,
   type VehiculoFilters,
-} from "@/modules/vehiculo/domain/repositories/IVehiculoRepository"
+} from "@/modules/vehiculo/domain/vehiculo.repository"
 
 export class GetAllVehiculosUseCase {
   constructor(private readonly repository: IVehiculoRepository) {}

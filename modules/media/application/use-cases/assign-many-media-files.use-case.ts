@@ -4,7 +4,7 @@ import type {
 } from "@/modules/media/application/dtos/media.dto"
 import { MediaFileMapper } from "@/modules/media/application/ports/media-file.mapper"
 import { MediaFileNotFoundError } from "@/modules/media/domain/errors/media-domain.error"
-import type { IMediaRepository } from "@/modules/media/domain/repositories/IMediaRepository"
+import type { IMediaRepository } from "@/modules/media/domain/repositories/media,repository"
 import { EntityAssignment } from "@/modules/media/domain/value-objects/EntityAssignment"
 
 export class AssignManyMediaFilesUseCase {

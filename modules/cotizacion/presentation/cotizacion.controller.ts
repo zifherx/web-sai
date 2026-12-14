@@ -1,94 +1,66 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   CotizacionFiltersSchema,
   CotizacionIdSchema,
   CreateCotizacionSchema,
 } from "@/modules/cotizacion/application/dto/cotizacion.dto"
-import { cotizacionFactory } from "@/modules/cotizacion/factories/cotizacion.factory"
-import {
-  resolveUserId,
-  type RouteContext,
-  withRateLimitHeaders,
-} from "@/modules/cotizacion/helpers/cotizacion.helper"
-import { cotizacionRateLimit } from "@/modules/cotizacion/presentation/cotizacion.rate-limit"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
+import { cotizacionFactory } from "@/modules/cotizacion/infrastructure/cotizacion.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
+import { type RouteContext } from "@/shared/presentation/http/route-context"
 import { type NextRequest } from "next/server"
 
+type IdContext = RouteContext<{ id: string }>
+
 /**
- * GET /api/cotizaciones
+ * GET /api/cotizacion
  *
- * Lista cotizaciones con filtros opcionales (from, to, sedeId, intencionCompra).
- * Solo CMS autenticado — contiene datos personales de clientes.
- * Tier "authenticated" → 30 req/60s por userId.
+ * Filtros opcionales: from, to, sedeId, intencionCompra.
  */
 export function getAllCotizacionesHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await cotizacionRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
-    await connectDB()
-    const filtersDTO = CotizacionFiltersSchema.parse(
-      Object.fromEntries(req.nextUrl.searchParams)
-    )
-    const useCases = cotizacionFactory()
-    const data = await useCases.getAll.execute(filtersDTO)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Cotizaciones obtenidas"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: { cotizacion: ["read"] }, tier: "authenticated" },
+    async () => {
+      const filtersDTO = CotizacionFiltersSchema.parse(
+        Object.fromEntries(req.nextUrl.searchParams)
+      )
+      const data = await cotizacionFactory().getAll.execute(filtersDTO)
+      return ResponseFactory.success(data, "Cotizaciones obtenidas")
+    }
+  )
 }
 
 /**
- * GET /api/cotizaciones/[id]
+ * GET /api/cotizacion/[id]
  *
- * Detalle de una cotización con cliente, vehículo y sede populados.
- * Solo CMS autenticado. Tier "authenticated".
+ * Detalle con cliente, vehículo y sede populados.
  */
-export function getCotizacionByIdHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await cotizacionRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
-    const { id } = CotizacionIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = cotizacionFactory()
-    const data = await useCases.getById.execute(id)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Cotización obtenida"),
-      rl.headers
-    )
-  })
+export function getCotizacionByIdHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(
+    req,
+    { access: { cotizacion: ["read"] }, tier: "authenticated" },
+    async () => {
+      const { id } = CotizacionIdSchema.parse(await ctx.params)
+      const data = await cotizacionFactory().getById.execute(id)
+      return ResponseFactory.success(data, "Cotización obtenida")
+    }
+  )
 }
 
 /**
- * POST /api/cotizaciones
+ * POST /api/cotizacion
  *
- * Crea una nueva cotización desde el wizard del frontend.
- * Endpoint PÚBLICO — clientes acceden sin autenticación Clerk.
- * Tier "public-write" → 10 req/60s por IP.
- *
- * El use-case hace upsert del cliente y persiste la cotización
- * con los IDs directos (vehiculoId, sedeId) enviados por el frontend.
+ * Crea una cotización desde el wizard. El use-case hace upsert del cliente
+ * y persiste los IDs directos (vehiculoId, sedeId) enviados por el frontend.
  */
 export function createCotizacionHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await cotizacionRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const body = CreateCotizacionSchema.parse(await req.json())
-    await connectDB()
-    const useCases = cotizacionFactory()
-    const data = await useCases.create.execute(body)
-
-    return withRateLimitHeaders(
-      ResponseFactory.created(data, "Cotización registrada exitosamente"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: "public", tier: "public-write" },
+    async () => {
+      const body = CreateCotizacionSchema.parse(await req.json())
+      const data = await cotizacionFactory().create.execute(body)
+      return ResponseFactory.created(data, "Cotización registrada exitosamente")
+    }
+  )
 }

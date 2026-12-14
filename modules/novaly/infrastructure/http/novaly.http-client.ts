@@ -1,25 +1,11 @@
-import { NovalyApiError } from "@/modules/novaly/domain/errors/NovalyDomainError"
-import { type INovalyClient } from "@/modules/novaly/domain/repository/INovalyRepository"
+import { NovalyApiError } from "@/modules/novaly/domain/novaly.errors"
+import { type INovalyClient } from "@/modules/novaly/domain/novaly.repository"
 import type {
   NovalyLeadResult,
   NovalyPayload,
-} from "@/modules/novaly/domain/types/NovalyTypes"
+} from "@/modules/novaly/domain/novaly.types"
 import axios, { AxiosError } from "axios"
 
-/**
- * Adaptador de salida HTTP para la API de Novaly.
- *
- * Implementa `INovalyClient` usando Axios.
- * Responsabilidades:
- * - Realizar la llamada HTTP POST a la API de Novaly
- * - Convertir los errores de Axios en `NovalyApiError` del dominio,
- *   de modo que el use-case nunca necesita conocer Axios
- * - Retornar `NovalyLeadResult` normalizado
- *
- * La URL se resuelve desde variables de entorno con fallback entre
- * `NEW_ENDPOINT_NOVALY` y `ENDPOINT_NOVALY` para soportar el período de
- * migración entre endpoints de Novaly.
- */
 export class NovalyHttpClient implements INovalyClient {
   private readonly apiUrl: string
 

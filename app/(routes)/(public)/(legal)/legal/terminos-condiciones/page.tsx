@@ -1,14 +1,13 @@
 import { LegalArticle } from "@/components/modules/(legal)/Legal-Article"
 import { LEGAL_TERMINOS } from "@/constants"
-import type { Metadata } from "next"
+import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
 
-export const metadata: Metadata = {
-  title: "Términos y Condiciones — Automotores Inka",
+export const metadata = buildPageMetadata({
+  title: "Términos y Condiciones",
   description:
-    "Términos, condiciones y políticas de privacidad de Automotores Inka.",
-  alternates: { canonical: "https://automotoresinka.pe/legal/terminos" },
-  robots: { index: true, follow: true },
-}
+    "Términos y condiciones de uso del sitio web de Automotores Inka y de sus servicios de cotización, financiamiento y citas.",
+  path: "/legal/terminos-condiciones",
+})
 
 export default function TerminosCondicionesPage() {
   return <LegalArticle page={LEGAL_TERMINOS} />

@@ -1,4 +1,3 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   CreateVehiculoSchema,
   UpdateVehiculoSchema,
@@ -7,218 +6,124 @@ import {
   VehiculoMarcaSchema,
   VehiculoSlugSchema,
 } from "@/modules/vehiculo/application/dto/vehiculo.dto"
-import { VehiculoUnauthorizedError } from "@/modules/vehiculo/domain/errors/VehiculoDomainError"
-import { vehiculoFactory } from "@/modules/vehiculo/factories/vehiculo.factory"
-import {
-  type IdContext,
-  type MarcaContext,
-  type SlugContext,
-} from "@/modules/vehiculo/helpers/vehiculo.helper"
-import { vehiculoRateLimit } from "@/modules/vehiculo/presentation/vehiculo.ratelimit"
-import { resolveUserId } from "@/shared/infrastructure/auth/resolve-user-id"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
-import { withRateLimitHeaders } from "@/shared/presentation/with-rate-limit.headers"
+import { vehiculoFactory } from "@/modules/vehiculo/infrastructure/vehiculo.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
+import { type RouteContext } from "@/shared/presentation/http/route-context"
+import { withPublicCache } from "@/shared/presentation/http/with-public-cache"
 import { type NextRequest } from "next/server"
 
+type IdContext = RouteContext<{ id: string }>
+type SlugContext = RouteContext<{ slug: string }>
+type MarcaContext = RouteContext<{ marcaId: string }>
+
 /**
- * GET /api/vehiculos
+ * GET /api/vehiculo — listado completo (incluye inactivos). Solo CMS.
  *
- * Lista vehículos con filtros opcionales: marcaId, carroceriaId, isActive,
- * isNuevo, isGLP, isLiquidacion, isEntrega48H, precioMin, precioMax, slug.
- * Ordenados por precio ascendente.
- *
- * Consumidores:
- *   - Frontend público / ISR → tier "public"   (100 req/60s por IP)
- *   - CMS autenticado        → tier "cms-read" (20 req/60s por userId)
+ * Filtros: marcaId, carroceriaId, isActive, isNuevo, isGLP, isLiquidacion,
+ * isEntrega48H, precioMin, precioMax, slug. Orden: precio ascendente.
  */
 export function getAllVehiculosHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await vehiculoRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
+  return apiHandler(req, { access: { vehiculo: ["read"] } }, async () => {
     const filtersDTO = VehiculoFiltersSchema.parse(
       Object.fromEntries(req.nextUrl.searchParams)
     )
-    const useCases = vehiculoFactory()
-    const data = await useCases.getAll.execute(filtersDTO)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Vehículos obtenidos"),
-      rl.headers
-    )
+    const data = await vehiculoFactory().getAll.execute(filtersDTO)
+    return ResponseFactory.success(data, "Vehículos obtenidos")
   })
 }
 
 /**
- * GET /api/vehiculos/active
- *
- * Solo vehículos activos. Acepta los mismos filtros excepto `isActive`.
- * Endpoint optimizado para el frontend — catálogo público.
+ * GET /api/vehiculo/active — catálogo público. Mismos filtros sin `isActive`.
  */
 export function getActiveVehiculosHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await vehiculoRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
+  return apiHandler(req, { access: "public" }, async () => {
     const { isActive: _, ...rest } = VehiculoFiltersSchema.parse(
       Object.fromEntries(req.nextUrl.searchParams)
     )
-    const useCases = vehiculoFactory()
-    const data = await useCases.getActive.execute(rest)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Vehículos activos obtenidos"),
-      rl.headers
+    const data = await vehiculoFactory().getActive.execute(rest)
+    return withPublicCache(
+      ResponseFactory.success(data, "Vehículos activos obtenidos")
     )
   })
 }
 
 /**
- * GET /api/vehiculos/slug/[slug]
- *
- * Lookup por slug público. Para páginas de detalle del frontend (`/vehiculos/[slug]`).
+ * GET /api/vehiculo/slug/[slug] — detalle público.
  */
 export function getVehiculoBySlugHandler(req: NextRequest, ctx: SlugContext) {
-  return withHandler(async () => {
-    const rl = await vehiculoRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
+  return apiHandler(req, { access: "public" }, async () => {
     const { slug } = VehiculoSlugSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = vehiculoFactory()
-    const data = await useCases.getBySlug.execute(slug)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Vehículo obtenido"),
-      rl.headers
-    )
+    const data = await vehiculoFactory().getBySlug.execute(slug)
+    return withPublicCache(ResponseFactory.success(data, "Vehículo obtenido"))
   })
 }
 
 /**
- * GET /api/vehiculos/marca/[marcaId]
- *
- * Vehículos activos de una marca. Para el catálogo por marca del frontend.
+ * GET /api/vehiculo/marca/[marcaId] — vehículos activos de una marca. Público.
  */
 export function getVehiculosByMarcaHandler(
   req: NextRequest,
   ctx: MarcaContext
 ) {
-  return withHandler(async () => {
-    const rl = await vehiculoRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
+  return apiHandler(req, { access: "public" }, async () => {
     const { marcaId } = VehiculoMarcaSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = vehiculoFactory()
-    const data = await useCases.getByMarca.execute(marcaId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Vehículos por marca obtenidos"),
-      rl.headers
+    const data = await vehiculoFactory().getByMarca.execute(marcaId)
+    return withPublicCache(
+      ResponseFactory.success(data, "Vehículos por marca obtenidos")
     )
   })
 }
 
 /**
- * GET /api/vehiculos/[id]
- *
- * Lookup por ObjectId. Para el formulario de edición del CMS.
+ * GET /api/vehiculo/[id] — formulario de edición del CMS.
  */
 export function getVehiculoByIdHandler(req: NextRequest, ctx: IdContext) {
-  return withHandler(async () => {
-    const rl = await vehiculoRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const { vehiculoId } = VehiculoIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = vehiculoFactory()
-    const data = await useCases.getById.execute(vehiculoId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Vehículo obtenido"),
-      rl.headers
-    )
+  return apiHandler(req, { access: { vehiculo: ["read"] } }, async () => {
+    const { id } = VehiculoIdSchema.parse(await ctx.params)
+    const data = await vehiculoFactory().getById.execute(id)
+    return ResponseFactory.success(data, "Vehículo obtenido")
   })
 }
 
 /**
- * POST /api/vehiculos
- *
- * Crea un nuevo vehículo en el catálogo. Solo CMS autenticado.
- * Tier "authenticated" → 30 req/60s por userId.
+ * POST /api/vehiculo — permiso `vehiculo:create`.
  */
 export function createVehiculoHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await vehiculoRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = await resolveUserId(req)
-    if (!userId) throw new VehiculoUnauthorizedError()
-
-    const body = CreateVehiculoSchema.parse(await req.json())
-    await connectDB()
-    const useCases = vehiculoFactory()
-    const data = await useCases.create.execute(body, userId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.created(data, "Vehículo creado"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: { vehiculo: ["create"] } },
+    async ({ sesion }) => {
+      const body = CreateVehiculoSchema.parse(await req.json())
+      const data = await vehiculoFactory().create.execute(
+        body,
+        sesion.usuarioId
+      )
+      return ResponseFactory.created(data, "Vehículo creado")
+    }
+  )
 }
 
 /**
- * PATCH /api/vehiculos/[id]
- *
- * Actualización parcial. Valida unicidad de slug excluyendo el propio registro.
- * Solo CMS autenticado. Tier "authenticated".
+ * PATCH /api/vehiculo/[id] — actualización parcial, `vehiculo:update`.
+ * Valida unicidad de slug excluyendo el propio registro.
  */
 export function updateVehiculoHandler(req: NextRequest, ctx: IdContext) {
-  return withHandler(async () => {
-    const rl = await vehiculoRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = await resolveUserId(req)
-    if (!userId) throw new VehiculoUnauthorizedError()
-
-    const { vehiculoId } = VehiculoIdSchema.parse(await ctx.params)
+  return apiHandler(req, { access: { vehiculo: ["update"] } }, async () => {
+    const { id } = VehiculoIdSchema.parse(await ctx.params)
     const body = UpdateVehiculoSchema.parse(await req.json())
-    await connectDB()
-    const useCases = vehiculoFactory()
-    const data = await useCases.update.execute(vehiculoId, body)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Vehículo actualizado"),
-      rl.headers
-    )
+    const data = await vehiculoFactory().update.execute(id, body)
+    return ResponseFactory.success(data, "Vehículo actualizado")
   })
 }
 
 /**
- * DELETE /api/vehiculos/[id]
- *
- * Eliminación física. Solo CMS autenticado. Tier "authenticated".
+ * DELETE /api/vehiculo/[id] — eliminación física, `vehiculo:delete`.
  */
 export function deleteVehiculoHandler(req: NextRequest, ctx: IdContext) {
-  return withHandler(async () => {
-    const rl = await vehiculoRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = await resolveUserId(req)
-    if (!userId) throw new VehiculoUnauthorizedError()
-
-    const { vehiculoId } = VehiculoIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = vehiculoFactory()
-    const data = await useCases.delete.execute(vehiculoId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Vehículo eliminado"),
-      rl.headers
-    )
+  return apiHandler(req, { access: { vehiculo: ["delete"] } }, async () => {
+    const { id } = VehiculoIdSchema.parse(await ctx.params)
+    const data = await vehiculoFactory().delete.execute(id)
+    return ResponseFactory.success(data, "Vehículo eliminado")
   })
 }

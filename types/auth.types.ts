@@ -1,6 +1,8 @@
+import { type RolUsuario } from "@/shared/domain/rol-usuario"
+import { type PermissionRequest } from "@/shared/infrastructure/auth/permissions"
 import { type LucideIcon } from "lucide-react"
 
-export type UsuarioRol = "admin" | "editor" | "sede"
+export type UsuarioRol = RolUsuario
 
 export interface LoginPayload {
   email: string
@@ -21,7 +23,7 @@ export interface NavMenuItem {
   icon: LucideIcon
   color: string
   hasSubmenu: boolean
-  roles?: string[]
+  permission?: PermissionRequest
 }
 
 export interface CreateUsuarioPayload {

@@ -1,6 +1,6 @@
 import { GetCarroceriaByIdUseCase } from "@/modules/carroceria/application/use-cases/get-carroceria-by-id.use-case"
-import { CarroceriaNotFoundError } from "@/modules/carroceria/domain/errors/CarroceriaDomainError"
-import { type ICarroceriaRepository } from "@/modules/carroceria/domain/repository/ICarroceriaRepository"
+import { CarroceriaNotFoundError } from "@/modules/carroceria/domain/carroceria.errors"
+import { type ICarroceriaRepository } from "@/modules/carroceria/domain/carroceria.repository"
 import { makeCarroceria } from "@/test/helpers/entity.factory"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 

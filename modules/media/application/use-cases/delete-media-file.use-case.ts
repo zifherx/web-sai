@@ -1,7 +1,7 @@
 import type { DeleteMediaFileDto } from "@/modules/media/application/dtos/media.dto"
 import { MediaFileNotFoundError } from "@/modules/media/domain/errors/media-domain.error"
-import type { IMediaRepository } from "@/modules/media/domain/repositories/IMediaRepository"
 import type { IStorageService } from "@/modules/media/domain/repositories/IStorageService"
+import type { IMediaRepository } from "@/modules/media/domain/repositories/media,repository"
 
 export class DeleteMediaFileUseCase {
   constructor(
