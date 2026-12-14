@@ -1,11 +1,11 @@
 import {
   type CreatePortadaDTO,
   type PortadaResponseDTO,
-} from "@/modules/portada/application/dtos/portada.dto"
-import { PortadaMapper } from "@/modules/portada/application/ports/portada.mapper"
-import { PortadaEntity } from "@/modules/portada/domain/entities/Portada"
-import { PortadaAlreadyExistsError } from "@/modules/portada/domain/errors/PortadaDomainError"
-import { type IPortadaRepository } from "@/modules/portada/domain/repositories/IPortadaRepository"
+} from "@/modules/portada/application/dto/portada.dto"
+import { PortadaMapper } from "@/modules/portada/application/portada.mapper"
+import { PortadaEntity } from "@/modules/portada/domain/portada.entity"
+import { PortadaAlreadyExistsError } from "@/modules/portada/domain/portada.errors"
+import { type IPortadaRepository } from "@/modules/portada/domain/portada.repository"
 
 export class CreatePortadaUseCase {
   constructor(private readonly repository: IPortadaRepository) {}

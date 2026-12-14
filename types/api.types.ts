@@ -1,3 +1,24 @@
+import { type CarroceriaResponseDTO } from "@/modules/carroceria/application/dto/carroceria.dto"
+import { type MarcaResponseDTO } from "@/modules/marca/application/dtos/marca.dto"
+import { type MediaFileResponseDto } from "@/modules/media/application/dtos/media.dto"
+import {
+  type EntityType,
+  type FieldName,
+} from "@/modules/media/domain/entities/media-file.entity"
+import { type PortadaResponseDTO } from "@/modules/portada/application/dto/portada.dto"
+import {
+  type CoordenadasResponseDTO,
+  type HorarioResponseDTO,
+  type SedeResponseDTO,
+} from "@/modules/sede/application/dtos/sede.dto"
+import { type MarcaRef } from "@/modules/sede/domain/sede.entity"
+import {
+  type ColorResponseDTO,
+  type FeatureResponseDTO,
+  type GaleriaItemResponseDTO,
+  type VehiculoResponseDTO,
+} from "@/modules/vehiculo/application/dto/vehiculo.dto"
+
 export interface APIResponse<T = unknown> {
   data: T
   message: string
@@ -19,118 +40,17 @@ export interface APIError {
   statusCode: number
 }
 
-export interface PortadaType {
-  id: string
-  name: string
-  slug: string
-  imageUrl: string
-  isActive: boolean
-  createdBy: string
-  createdAt?: string
-  updatedAt?: string
-}
-
-export interface MarcaType {
-  id: string
-  name: string
-  slug: string
-  imageUrl: string
-  idNovaly: number
-  isActive: boolean
-  createdBy: string
-  createdAt?: string
-  updatedAt?: string
-}
-
-export interface CarroceriaType {
-  id: string
-  name: string
-  slug: string
-  isActive: boolean
-  createdBy: string
-  createdAt?: string
-  updatedAt?: string
-}
-
-export interface ICoordenadasMapa {
-  latitud: string
-  longitud: string
-}
-
-export interface IHorarioSede {
-  scheduleRegular: string
-  scheduleExtended: string
-}
-export interface SedeType {
-  id: string
-  name: string
-  slug: string
-  idTiendaNovaly: number
-  codexHR: string
-  imageUrl: string
-  ciudad: string
-  address: string
-  scheduleRegular: string
-  scheduleExtended: string
-  horarioVentas: IHorarioSede
-  horarioTaller: IHorarioSede
-  linkHowArrived: string
-  marcasDisponiblesVentas: IMarcaRef[]
-  marcasDisponiblesTaller: IMarcaRef[]
-  coordenadasMapa: ICoordenadasMapa
-  celularCitas: string
-  isTaller: boolean
-  isActive: boolean
-  createdBy: string
-  createdAt?: string
-  updatedAt?: string
-}
-
-export interface IColor {
-  label: string
-  hex: string
-  carColor: string
-  isActive: boolean
-}
-
-export interface IFeature {
-  superTitle: string
-  mainTitle: string
-  subTitle?: string
-}
-
-export interface IFeatures {
-  feature1: IFeature[]
-  feature2: IFeature[]
-}
-
-export interface IGaleriaItem {
-  name: string
-  imageUrl: string
-}
-
-export interface VehiculoType {
-  id: string
-  name: string
-  slug: string
-  codigoFlashdealer: string
-  imageUrl: string
-  precioBase: number
-  fichaTecnica: string
-  marcaId: string
-  carroceriaId: string
-  isEntrega48H: boolean
-  isGLP: boolean
-  isLiquidacion: boolean
-  isNuevo: boolean
-  isActive: boolean
-  colores: IColor[]
-  features: IFeatures
-  galeria: IGaleriaItem[]
-  createdBy: string
-  createdAt?: string
-  updatedAt?: string
-}
+export type PortadaType = PortadaResponseDTO
+export type MarcaType = MarcaResponseDTO
+export type CarroceriaType = CarroceriaResponseDTO
+export type ICoordenadasMapa = CoordenadasResponseDTO
+export type IHorarioSede = HorarioResponseDTO
+export type SedeType = SedeResponseDTO
+export type IColor = ColorResponseDTO
+export type IFeature = FeatureResponseDTO
+export type IFeatures = VehiculoResponseDTO["features"]
+export type IGaleriaItem = GaleriaItemResponseDTO
+export type VehiculoType = VehiculoResponseDTO
 
 export interface IVehiculoFilters {
   marcaId?: string
@@ -157,12 +77,7 @@ export interface ICarroceriaFilters {
   isActive?: boolean
 }
 
-export interface IMarcaRef {
-  id: string
-  name: string
-  slug: string
-  imageUrl: string
-}
+export type IMarcaRef = MarcaRef
 
 export interface ReclamoType {
   // Consumidor
@@ -201,25 +116,9 @@ export interface ReclamoResponseType {
   createdAt?: string
 }
 
-export type MediaEntityType =
-  "marca" | "portada" | "sede" | "vehiculo" | "unassigned"
-export type MediaFieldName =
-  "imageUrl" | "galeria[].imageUrl" | "colores[].carColor" | ""
-
-export interface MediaFileType {
-  id: string
-  fileKey: string
-  fileUrl: string
-  fileName: string
-  fileSize: number
-  fileType: string
-  entityType: MediaEntityType
-  entityId: string
-  fieldName: MediaFieldName
-  uploadedBy: string
-  createdAt?: string
-  updatedAt?: string
-}
+export type MediaEntityType = EntityType
+export type MediaFieldName = FieldName
+export type MediaFileType = MediaFileResponseDto
 
 export interface IMediaFilters {
   entityType?: MediaEntityType

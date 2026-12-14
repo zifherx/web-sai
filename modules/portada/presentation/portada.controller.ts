@@ -1,166 +1,88 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   CreatePortadaSchema,
   PortadaIdSchema,
   UpdatePortadaSchema,
   VehiculoFiltersSchema,
-} from "@/modules/portada/application/dtos/portada.dto"
-import { PortadaUnauthorizedError } from "@/modules/portada/domain/errors/PortadaDomainError"
-import { portadaFactory } from "@/modules/portada/factories/portada.factory"
-import { type RouteContext } from "@/modules/portada/helpers/portada.helper"
-import { portadaRateLimit } from "@/modules/portada/presentation/portada.ratelimit"
-import { resolveUserId } from "@/shared/infrastructure/auth/resolve-user-id"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
-import { withRateLimitHeaders } from "@/shared/presentation/with-rate-limit.headers"
+} from "@/modules/portada/application/dto/portada.dto"
+import { portadaFactory } from "@/modules/portada/infrastructure/portada.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
+import { type RouteContext } from "@/shared/presentation/http/route-context"
+import { withPublicCache } from "@/shared/presentation/http/with-public-cache"
 import { type NextRequest } from "next/server"
 
+type IdContext = RouteContext<{ id: string }>
+
 /**
- * GET /api/portadas
- *
- * Acepta query params como filtros opcionales.
- * Consumidores:
- *   - Frontend público / ISR → tier "public"   (100 req/60s por IP)
- *   - CMS autenticado        → tier "cms-read" (20 req/60s por userId)
+ * GET /api/portada — listado completo (incluye inactivas). Solo CMS.
  */
 export function getAllPortadasHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await portadaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
+  return apiHandler(req, { access: { portada: ["read"] } }, async () => {
     const filterDTO = VehiculoFiltersSchema.parse(
       Object.fromEntries(req.nextUrl.searchParams)
     )
-    const useCases = portadaFactory()
-    const data = await useCases.getAll.execute(filterDTO)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Portadas obtenidas"),
-      rl.headers
-    )
+    const data = await portadaFactory().getAll.execute(filterDTO)
+    return ResponseFactory.success(data, "Portadas obtenidas")
   })
 }
 
 /**
- * GET /api/portadas/active
- *
- * Endpoint optimizado para el frontend — devuelve solo las portadas activas.
- * Aprovecha el índice `{ isActive: 1 }` definido en el schema.
+ * GET /api/portada/active — solo activas (Hero del home). Público + CDN.
  */
 export function getActivePortadasHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await portadaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    await connectDB()
-    const useCases = portadaFactory()
-    const data = await useCases.getActive.execute()
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Portadas activas obtenidas"),
-      rl.headers
+  return apiHandler(req, { access: "public" }, async () => {
+    const data = await portadaFactory().getActive.execute()
+    return withPublicCache(
+      ResponseFactory.success(data, "Portadas activas obtenidas")
     )
   })
 }
 
 /**
- * GET /api/portadas/[id]
- *
- * Lookup por ObjectId de MongoDB. Usado desde el CMS para cargar
- * el formulario de edición de una portada específica.
+ * GET /api/portada/[id] — formulario de edición del CMS.
  */
-export function getPortadaByIdHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await portadaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const { portadaId } = PortadaIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = portadaFactory()
-    const data = await useCases.getById.execute(portadaId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Portada obtenida"),
-      rl.headers
-    )
+export function getPortadaByIdHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(req, { access: { portada: ["read"] } }, async () => {
+    const { id } = PortadaIdSchema.parse(await ctx.params)
+    const data = await portadaFactory().getById.execute(id)
+    return ResponseFactory.success(data, "Portada obtenida")
   })
 }
 
 /**
- * POST /api/portadas
- *
- * Crea una nueva portada. Solo CMS autenticado.
- * Tier "authenticated" → 30 req/60s por userId.
+ * POST /api/portada — permiso `portada:create`.
  */
 export function createPortadaHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await portadaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = await resolveUserId(req)
-    if (!userId) throw new PortadaUnauthorizedError()
-
-    const body = CreatePortadaSchema.parse(await req.json())
-    await connectDB()
-    const useCases = portadaFactory()
-    const data = await useCases.create.execute(body, userId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.created(data, "Portada creada"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: { portada: ["create"] } },
+    async ({ sesion }) => {
+      const body = CreatePortadaSchema.parse(await req.json())
+      const data = await portadaFactory().create.execute(body, sesion.usuarioId)
+      return ResponseFactory.created(data, "Portada creada")
+    }
+  )
 }
 
 /**
- * PATCH /api/portadas/[id]
- *
- * Actualización parcial. Todos los campos son opcionales.
- * Solo CMS autenticado. Tier "authenticated".
+ * PATCH /api/portada/[id] — actualización parcial, `portada:update`.
  */
-export function updatePortadaHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await portadaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = await resolveUserId(req)
-    if (!userId) throw new PortadaUnauthorizedError()
-
-    const { portadaId } = PortadaIdSchema.parse(await ctx.params)
+export function updatePortadaHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(req, { access: { portada: ["update"] } }, async () => {
+    const { id } = PortadaIdSchema.parse(await ctx.params)
     const body = UpdatePortadaSchema.parse(await req.json())
-    await connectDB()
-    const useCases = portadaFactory()
-    const data = await useCases.update.execute(portadaId, body)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Portada actualizada"),
-      rl.headers
-    )
+    const data = await portadaFactory().update.execute(id, body)
+    return ResponseFactory.success(data, "Portada actualizada")
   })
 }
 
 /**
- * DELETE /api/portadas/[id]
- *
- * Eliminación física. Solo CMS autenticado. Tier "authenticated".
+ * DELETE /api/portada/[id] — eliminación física, `portada:delete`.
  */
-export function deletePortadaHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await portadaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const userId = await resolveUserId(req)
-    if (!userId) throw new PortadaUnauthorizedError()
-
-    const { portadaId } = PortadaIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = portadaFactory()
-    const data = await useCases.delete.execute(portadaId)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Portada eliminada"),
-      rl.headers
-    )
+export function deletePortadaHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(req, { access: { portada: ["delete"] } }, async () => {
+    const { id } = PortadaIdSchema.parse(await ctx.params)
+    const data = await portadaFactory().delete.execute(id)
+    return ResponseFactory.success(data, "Portada eliminada")
   })
 }

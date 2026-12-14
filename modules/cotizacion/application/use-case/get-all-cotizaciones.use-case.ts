@@ -1,12 +1,12 @@
+import { CotizacionMapper } from "@/modules/cotizacion/application/cotizacion.mapper"
 import {
   type CotizacionFiltersDTO,
   type CotizacionResponseDTO,
 } from "@/modules/cotizacion/application/dto/cotizacion.dto"
-import { CotizacionMapper } from "@/modules/cotizacion/application/ports/cotizacion.mapper"
 import {
   type CotizacionFilters,
   type ICotizacionRepository,
-} from "@/modules/cotizacion/domain/repository/ICotizacionRepository"
+} from "@/modules/cotizacion/domain/cotizacion.repository"
 
 export class GetAllCotizacionesUseCase {
   constructor(private readonly repository: ICotizacionRepository) {}

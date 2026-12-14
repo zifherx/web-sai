@@ -29,6 +29,7 @@ httpClient.interceptors.response.use(
     const status = error.response?.status
 
     if (status === 401 && typeof window !== "undefined") {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/login"
     }
 

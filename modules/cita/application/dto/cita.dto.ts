@@ -7,17 +7,14 @@ export const CreateCitaSchema = z.object({
   numeroDocumento: z.string().min(8).max(15),
   celular: z.string().regex(/^9\d{8}$/, "Celular inválido"),
   email: z.string().email("Email inválido"),
-
   // Vehículo
   placa: z.string().min(1, "La placa es requerida"),
   kilometraje: z.string().min(1, "El kilometraje es requerido"),
-
   // IDs directos desde los selects del frontend
   marcaId: z.string().length(24, "ID de marca inválido"),
   modeloId: z.string().optional().default(""), // opcional si es servicio sin modelo
   marcaFlat: z.string().min(1, "La marca es requerida"),
   modeloFlat: z.string().optional().default(""),
-
   // Servicio
   sedeId: z.string().length(24, "ID de sede inválido"),
   ciudadSede: z.string().min(1, "La ciudad es requerida"),

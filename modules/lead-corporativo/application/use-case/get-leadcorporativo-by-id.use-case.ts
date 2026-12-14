@@ -1,7 +1,7 @@
 import { type LeadCorporativoResponseDTO } from "@/modules/lead-corporativo/application/dto/lead-corporativo.dto"
-import { LeadCorporativoMapper } from "@/modules/lead-corporativo/application/mapper/lead-corporativo.mapper"
-import { LeadCorporativoNotFoundError } from "@/modules/lead-corporativo/domain/errors/LeadCorporativoDomainError"
-import { type ILeadCorporativoRepository } from "@/modules/lead-corporativo/domain/repositories/ILeadCorporativoRepository"
+import { LeadCorporativoMapper } from "@/modules/lead-corporativo/application/lead-corporativo.mapper"
+import { LeadCorporativoNotFoundError } from "@/modules/lead-corporativo/domain/lead-corporativo.errors"
+import { type ILeadCorporativoRepository } from "@/modules/lead-corporativo/domain/lead-corporativo.repository"
 
 export class GetLeadCorporativoByIdUseCase {
   constructor(private readonly repository: ILeadCorporativoRepository) {}

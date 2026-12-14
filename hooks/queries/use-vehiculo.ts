@@ -1,6 +1,6 @@
 import { vehiculoKeys } from "@/hooks/query-keys"
 import { vehiculoService } from "@/services/vehiculo.service"
-import { type IVehiculoFilters } from "@/types/api.types"
+import { type IVehiculoFilters, type VehiculoType } from "@/types/api.types"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 export function useVehiculos(filters?: IVehiculoFilters) {
@@ -32,12 +32,16 @@ export function useVehiculo(id: string) {
   })
 }
 
-export function useVehiculoBySlug(slug: string) {
+export function useVehiculoBySlug(
+  slug: string,
+  options?: { initialData?: VehiculoType }
+) {
   return useQuery({
     queryKey: vehiculoKeys.slug(slug),
     queryFn: () => vehiculoService.getBySlug(slug),
     enabled: Boolean(slug),
     staleTime: 1000 * 60 * 5,
+    initialData: options?.initialData,
   })
 }
 

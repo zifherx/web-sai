@@ -1,16 +1,13 @@
 import { FinanciamientoView } from "@/app/(routes)/(public)/(comercial)/comercial/financiamiento/components/Financia-View"
+import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
 import { type FINANCIA_TU_AUTO_PAGE_PROPS } from "@/types"
-import type { Metadata } from "next"
 
-export const metadata: Metadata = {
-  title: "Financia tu Auto — Automotores Inka",
+export const metadata = buildPageMetadata({
+  title: "Financia tu Auto",
   description:
-    "Encuentra tu auto ideal en simples pasos. Elige tu marca, modelo y concesionario. Evalúa tu financiamiento con Automotores Inka.",
-  alternates: {
-    canonical: "https://automotoresinka.pe/servicios/financiamiento",
-  },
-  robots: { index: true, follow: true },
-}
+    "Encuentra tu auto ideal en simples pasos: elige marca, modelo y concesionario, y evalúa tu financiamiento vehicular con Automotores Inka.",
+  path: "/comercial/financiamiento",
+})
 
 export default async function FinanciaTuAutoPage({
   searchParams,
@@ -32,7 +29,7 @@ export default async function FinanciaTuAutoPage({
       // Step 3 - Sede
       initialSedeId={params.sedeId ?? ""}
       initialSedeNombre={params.sedeNombre ?? ""}
-      initialSedeCiudad={params.seceCiudad ?? ""}
+      initialSedeCiudad={params.sedeCiudad ?? ""}
       initialUtmSource={params.utm_source ?? ""}
       initialUtmMedium={params.utm_medium ?? ""}
       initialUtmCampaign={params.utm_campaign ?? ""}

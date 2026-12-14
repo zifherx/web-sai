@@ -1,4 +1,4 @@
-import { siteSettingsFactory } from "@/modules/site-settings/factories/site-settings.factory"
+import { siteSettingsFactory } from "@/modules/site-settings/infrastructure/site-settings.factory"
 import { SITE_SETTINGS_TAG } from "@/modules/site-settings/presentation/site-settings.cache"
 import { connectDB } from "@/shared/infrastructure/connection"
 import { unstable_cache } from "next/cache"
@@ -9,12 +9,6 @@ export interface MaintenanceStatus {
   source: "env" | "db" | "fallback"
 }
 
-/**
- * Adaptador de entrada para Server Components (equivalente al controller,
- * pero sin HTTP). Lectura cacheada: NO toca Mongo en cada request.
- * - Se invalida con revalidateTag(SITE_SETTINGS_TAG) desde el controller.
- * - `revalidate` es solo red de seguridad si alguien edita la BD a mano.
- */
 const getCachedMaintenance = unstable_cache(
   async () => {
     await connectDB()

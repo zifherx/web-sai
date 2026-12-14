@@ -222,7 +222,6 @@ export function PortadaFormDialog({
                     <UploadButton
                       endpoint="imageUploader"
                       onClientUploadComplete={(res) => {
-                        console.log("Respuesta Uploathing: ", res)
                         const url = res?.[0].ufsUrl ?? res?.[0].url
                         if (url) {
                           field.onChange(url)

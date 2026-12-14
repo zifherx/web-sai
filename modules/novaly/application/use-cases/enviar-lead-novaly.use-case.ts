@@ -1,26 +1,11 @@
-import { type IBitacoraLogPort } from "@/modules/bitacora/domain/repositories/IBitacoraRepository"
+import { type IBitacoraLogPort } from "@/modules/bitacora/domain/bitacora.repository"
 import {
   type NovalyRequestDTO,
   type NovalyResponseDTO,
 } from "@/modules/novaly/application/dto/novaly.dto"
-import { NovalyMapper } from "@/modules/novaly/application/ports/novaly.mapper"
-import { type INovalyClient } from "@/modules/novaly/domain/repository/INovalyRepository"
+import { NovalyMapper } from "@/modules/novaly/application/novaly.mapper"
+import { type INovalyClient } from "@/modules/novaly/domain/novaly.repository"
 
-/**
- * Caso de uso: Enviar un lead de cotización a la API externa de Novaly.
- *
- * Flujo:
- * 1. Mapea el DTO del frontend al payload que espera Novaly
- * 2. Llama al cliente HTTP de Novaly (`INovalyClient`)
- * 3. Registra el resultado en Bitácora (fire & forget — no interrumpe el flujo)
- * 4. Retorna el resultado al controller
- *
- * El manejo de errores HTTP de Novaly (4xx/5xx) ocurre en el adaptador
- * `NovalyHttpClient` — se convierte en `NovalyApiError` antes de llegar aquí.
- * `withHandler` en el controller lo convierte en la respuesta HTTP correcta.
- *
- * El use-case no conoce ni Axios ni Resend — solo sus puertos.
- */
 export class EnviarLeadNovalyUseCase {
   constructor(
     private readonly novalyClient: INovalyClient,
@@ -32,7 +17,6 @@ export class EnviarLeadNovalyUseCase {
 
     const result = await this.novalyClient.enviarLead(payload)
 
-    // Fire & forget — no await, no interrumpe el flujo si falla el logging
     this.bitacoraLogger
       .logSuccess(
         JSON.stringify(result.raw ?? result),

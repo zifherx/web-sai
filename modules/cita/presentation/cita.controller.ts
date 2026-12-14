@@ -1,93 +1,65 @@
-import { ResponseFactory } from "@/lib/response-factory"
 import {
   CitaFiltersSchema,
   CitaIdSchema,
   CreateCitaSchema,
 } from "@/modules/cita/application/dto/cita.dto"
-import { citaFactory } from "@/modules/cita/factories/cita.factory"
-import {
-  resolveUserId,
-  type RouteContext,
-  withRateLimitHeaders,
-} from "@/modules/cita/helpers/cita.helper"
-import { citaRateLimit } from "@/modules/cita/presentation/cita.ratelimit"
-import { connectDB } from "@/shared/infrastructure/connection"
-import { withHandler } from "@/shared/presentation/with-handler"
+import { citaFactory } from "@/modules/cita/infrastructure/cita.factory"
+import { apiHandler } from "@/shared/presentation/http/api-handler"
+import { ResponseFactory } from "@/shared/presentation/http/response-factory"
+import { type RouteContext } from "@/shared/presentation/http/route-context"
 import { type NextRequest } from "next/server"
 
+type IdContext = RouteContext<{ id: string }>
 /**
- * GET /api/citas
+ * GET /api/cita
  *
- * Lista todas las citas con filtros opcionales (sedeId, tipoServicio, from, to).
- * Solo CMS autenticado — las citas contienen datos personales de clientes.
- * Tier "authenticated" → 30 req/60s por userId.
+ * Filtros opcionales: sedeId, tipoServicio, from, to.
  */
 export function getAllCitasHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await citaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
-    await connectDB()
-    const filtersDTO = CitaFiltersSchema.parse(
-      Object.fromEntries(req.nextUrl.searchParams)
-    )
-    const useCases = citaFactory()
-    const data = await useCases.getAll.execute(filtersDTO)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Citas obtenidas"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: { cita: ["read"] }, tier: "authenticated" },
+    async () => {
+      const filtersDTO = CitaFiltersSchema.parse(
+        Object.fromEntries(req.nextUrl.searchParams)
+      )
+      const data = await citaFactory().getAll.execute(filtersDTO)
+      return ResponseFactory.success(data, "Citas obtenidas")
+    }
+  )
 }
 
 /**
- * GET /api/citas/[id]
+ * GET /api/cita/[id]
  *
- * Detalle de una cita por ObjectId con todos sus campos populados.
- * Solo CMS autenticado. Tier "authenticated".
+ * Detalle de una cita con todos sus campos populados.
  */
-export function getCitaByIdHandler(req: NextRequest, ctx: RouteContext) {
-  return withHandler(async () => {
-    const rl = await citaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    resolveUserId(req)
-    const { id } = CitaIdSchema.parse(await ctx.params)
-    await connectDB()
-    const useCases = citaFactory()
-    const data = await useCases.getById.execute(id)
-
-    return withRateLimitHeaders(
-      ResponseFactory.success(data, "Cita obtenida"),
-      rl.headers
-    )
-  })
+export function getCitaByIdHandler(req: NextRequest, ctx: IdContext) {
+  return apiHandler(
+    req,
+    { access: { cita: ["read"] }, tier: "authenticated" },
+    async () => {
+      const { id } = CitaIdSchema.parse(await ctx.params)
+      const data = await citaFactory().getById.execute(id)
+      return ResponseFactory.success(data, "Cita obtenida")
+    }
+  )
 }
 
 /**
- * POST /api/citas
+ * POST /api/cita
  *
- * Agenda una nueva cita de servicio técnico.
- * Endpoint PÚBLICO — clientes acceden sin autenticación Clerk.
- * Tier "public-write" → 10 req/60s por IP (anti-spam del formulario).
- *
- * El use-case hace upsert del cliente y genera el mensaje de WhatsApp.
+ * Agenda una cita de servicio técnico. El use-case hace upsert del cliente
+ * y genera el mensaje de WhatsApp.
  */
 export function createCitaHandler(req: NextRequest) {
-  return withHandler(async () => {
-    const rl = await citaRateLimit(req)
-    if (!rl.allowed) return rl.response!
-
-    const body = CreateCitaSchema.parse(await req.json())
-    await connectDB()
-    const useCases = citaFactory()
-    const data = await useCases.create.execute(body)
-
-    return withRateLimitHeaders(
-      ResponseFactory.created(data, "Cita agendada exitosamente"),
-      rl.headers
-    )
-  })
+  return apiHandler(
+    req,
+    { access: "public", tier: "public-write" },
+    async () => {
+      const body = CreateCitaSchema.parse(await req.json())
+      const data = await citaFactory().create.execute(body)
+      return ResponseFactory.created(data, "Cita agendada exitosamente")
+    }
+  )
 }

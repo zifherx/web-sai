@@ -1,31 +1,15 @@
+import { CitaMapper } from "@/modules/cita/application/cita.mapper"
 import {
   type CitaResponseDTO,
   type CreateCitaDTO,
 } from "@/modules/cita/application/dto/cita.dto"
-import { CitaMapper } from "@/modules/cita/application/ports/cita.mapper"
-import { CitaEntity } from "@/modules/cita/domain/entities/Cita"
-import { type ICitaRepository } from "@/modules/cita/domain/repository/ICitaRepository"
-import { type IEmailPort } from "@/modules/email/domain/repository/IEmailRepository"
-import { SedeNotFoundError } from "@/modules/sede/domain/errors/SedeDomainError"
-import { type ISedeRepository } from "@/modules/sede/domain/repositories/ISedeRepository"
-import { type IClienteUpsertPort } from "@/shared/domain/IClienteUpsertRepository"
+import { CitaEntity } from "@/modules/cita/domain/cita.entity"
+import { type ICitaRepository } from "@/modules/cita/domain/cita.repository"
+import { type IEmailPort } from "@/modules/email/domain/email.repository"
+import { SedeNotFoundError } from "@/modules/sede/domain/sede.errors"
+import { type ISedeRepository } from "@/modules/sede/domain/sede.repository"
+import { type IClienteUpsertPort } from "@/shared/domain/ports/cliente-upsert.repository"
 
-/**
- * Caso de uso: Crear una cita de servicio técnico.
- *
- * Flujo:
- * 1. Upsert del cliente por `numeroDocumento` — crea o actualiza el registro.
- * 2. Construye el mensaje de WhatsApp delegando a `CitaEntity.buildWhatsappMessage`.
- * 3. Persiste la cita y retorna el DTO.
- *
- * Endpoint público — accesible sin autenticación Clerk desde el formulario
- * de agendamiento del frontend.
- *
- * Nota sobre `whatsappContact`: actualmente se persiste vacío.
- * El número de celularCitas de la sede podría resolverse inyectando
- * `ISedeRepository` y haciendo `findById(dto.sedeId)`. Se deja como
- * mejora futura cuando se decida si resolverlo en el backend o en el frontend.
- */
 export class CreateCitaUseCase {
   constructor(
     private readonly citaRepository: ICitaRepository,

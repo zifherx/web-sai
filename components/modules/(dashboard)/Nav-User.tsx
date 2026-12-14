@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/sidebar"
 import { useLogout } from "@/hooks/mutations/use-auth.mutations"
 import { getInitials, getVisibleSettingsTabs } from "@/lib/global.functions"
+import { hasPermission } from "@/shared/infrastructure/auth/permissions"
 import { type AuthUsuario } from "@/types"
 import {
   Bell,
@@ -28,6 +29,7 @@ import {
   Settings,
   ShieldUser,
 } from "lucide-react"
+import Link from "next/link"
 import { useState } from "react"
 
 export function NavUser({ usuario }: { usuario: AuthUsuario }) {
@@ -37,6 +39,7 @@ export function NavUser({ usuario }: { usuario: AuthUsuario }) {
 
   const [settingsOpen, setSettingsOpen] = useState(false)
   const canConfigure = getVisibleSettingsTabs(usuario.rol).length > 0
+  const canManageUsers = hasPermission(usuario.rol, { usuario: ["read"] })
 
   return (
     <>
@@ -99,10 +102,12 @@ export function NavUser({ usuario }: { usuario: AuthUsuario }) {
                   <Bell className="mr-2 h-4 w-4" />
                   Notificaciones
                 </DropdownMenuItem>
-                {usuario.rol === "admin" && (
-                  <DropdownMenuItem className="cursor-pointer">
-                    <ShieldUser className="mr-2 h-4 w-4" />
-                    Usuarios y permisos
+                {canManageUsers && (
+                  <DropdownMenuItem className="cursor-pointer" asChild>
+                    <Link href={`/cms/usuarios`}>
+                      <ShieldUser className="mr-2 h-4 w-4" />
+                      Usuarios y permisos
+                    </Link>
                   </DropdownMenuItem>
                 )}
               </DropdownMenuGroup>

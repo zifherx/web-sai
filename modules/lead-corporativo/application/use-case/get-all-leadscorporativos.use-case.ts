@@ -2,11 +2,11 @@ import {
   type LeadCorporativoFiltersDTO,
   type LeadCorporativoResponseDTO,
 } from "@/modules/lead-corporativo/application/dto/lead-corporativo.dto"
-import { LeadCorporativoMapper } from "@/modules/lead-corporativo/application/mapper/lead-corporativo.mapper"
+import { LeadCorporativoMapper } from "@/modules/lead-corporativo/application/lead-corporativo.mapper"
 import {
   type ILeadCorporativoRepository,
   type LeadCorporativoFilters,
-} from "@/modules/lead-corporativo/domain/repositories/ILeadCorporativoRepository"
+} from "@/modules/lead-corporativo/domain/lead-corporativo.repository"
 
 export class GetAllLeadsCorporativosUseCase {
   constructor(private readonly repository: ILeadCorporativoRepository) {}

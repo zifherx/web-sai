@@ -1,23 +1,13 @@
 import { CatalogoView } from "@/app/(routes)/(public)/(catalogo)/catalogo/components/Catalogo-View"
+import { buildPageMetadata } from "@/lib/seo/build-page-metadata"
 import { type CATALOGO_PAGE_PROPS } from "@/types"
-import type { Metadata } from "next"
 
-export const metadata: Metadata = {
-  title: "Catálogo de Vehículos — Automotores Inka",
+export const metadata = buildPageMetadata({
+  title: "Catálogo de Vehículos",
   description:
-    "Explora nuestro catálogo de más de 14 marcas. Filtra por marca, modelo y rango de precio. Evalúa tu financiamiento y simula tu crédito online.",
-  openGraph: {
-    title: "Catálogo de Vehículos — Automotores Inka",
-    description:
-      "Encuentra tu próximo vehículo entre las mejores marcas del mercado.",
-    url: "https://automotoresinka.pe/catalogo",
-    siteName: "Automotores Inka",
-    locale: "es_PE",
-    type: "website",
-  },
-  alternates: { canonical: "https://automotoresinka.pe/catalogo" },
-  robots: { index: true, follow: true },
-}
+    "Explora autos nuevos de más de 14 marcas. Filtra por marca, modelo y precio, y simula tu financiamiento online con Automotores Inka.",
+  path: "/catalogo",
+})
 
 export default async function CatalogoPage({
   searchParams,

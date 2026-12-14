@@ -6,6 +6,7 @@ export const hyundaiSansHeadLight = localFont({
   variable: "--font-hyundai-sans-head-light",
   weight: "300",
   style: "normal",
+  preload: false,
 })
 
 export const hyundaiSansHeadRegular = localFont({
@@ -13,6 +14,7 @@ export const hyundaiSansHeadRegular = localFont({
   variable: "--font-hyundai-sans-head-regular",
   weight: "500",
   style: "normal",
+  preload: false,
 })
 
 export const hyundaiSansHeadMedium = localFont({
@@ -20,6 +22,7 @@ export const hyundaiSansHeadMedium = localFont({
   variable: "--font-hyundai-sans-head-medium",
   weight: "700",
   style: "normal",
+  preload: false,
 })
 
 export const hyundaiSansHeadBold = localFont({
@@ -41,6 +44,7 @@ export const hyundaiSansTextMedium = localFont({
   variable: "--font-hyundai-sans-text-medium",
   weight: "700",
   style: "normal",
+  preload: false,
 })
 
 export const hyundaiSansTextbold = localFont({
@@ -48,6 +52,7 @@ export const hyundaiSansTextbold = localFont({
   variable: "--font-hyundai-sans-text-bold",
   weight: "900",
   style: "normal",
+  preload: false,
 })
 
 export const hyundaiSansTextRegularItalic = localFont({
@@ -55,6 +60,7 @@ export const hyundaiSansTextRegularItalic = localFont({
   variable: "--font-hyundai-sans-text-regular-italic",
   weight: "500",
   style: "italic",
+  preload: false,
 })
 
 export const hyundaiSansTextMediumItalic = localFont({
@@ -62,6 +68,7 @@ export const hyundaiSansTextMediumItalic = localFont({
   variable: "--font-hyundai-sans-text-medium-italic",
   weight: "700",
   style: "italic",
+  preload: false,
 })
 
 export const hyundaiSansTextBoldItalic = localFont({
@@ -69,11 +76,17 @@ export const hyundaiSansTextBoldItalic = localFont({
   variable: "--font-hyundai-sans-text-bold-italic",
   weight: "900",
   style: "italic",
+  preload: false,
 })
 
-export const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" })
+export const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  preload: false,
+})
 
 export const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  preload: false,
 })

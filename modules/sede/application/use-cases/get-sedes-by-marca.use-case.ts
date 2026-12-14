@@ -1,19 +1,9 @@
-import type { IMarcaRepository } from "@/modules/marca/domain/repositories/IMarcaRepository"
+import type { IMarcaRepository } from "@/modules/marca/domain/marca.repository"
 import type { SedeResponseDTO } from "@/modules/sede/application/dtos/sede.dto"
-import { SedeMapper } from "@/modules/sede/application/ports/sede.mapper"
-import { SedeEntity } from "@/modules/sede/domain/entities/Sede"
-import type { ISedeRepository } from "@/modules/sede/domain/repositories/ISedeRepository"
+import { SedeMapper } from "@/modules/sede/application/sede.mapper"
+import { SedeEntity } from "@/modules/sede/domain/sede.entity"
+import type { ISedeRepository } from "@/modules/sede/domain/sede.repository"
 
-/**
- * Caso de uso para obtener las sedes de ventas disponibles para una marca.
- *
- * Requiere dos repositorios:
- * - `marcaRepository` para resolver el nombre/slug → ID de marca
- * - `sedeRepository` para consultar las sedes por ese ID
- *
- * Si la marca no existe, retorna lista vacía (comportamiento original preservado):
- * el frontend maneja "sin sedes" sin necesidad de un error 404 de marca.
- */
 export class GetSedesByMarcaUseCase {
   constructor(
     private readonly sedeRepository: ISedeRepository,
@@ -24,7 +14,6 @@ export class GetSedesByMarcaUseCase {
     const slug = SedeEntity.generateSlug(marcaNombre)
     const marca = await this.marcaRepository.findBySlug(slug)
 
-    // Marca no encontrada → retorno vacío intencional
     if (!marca) return []
 
     const items = await this.sedeRepository.findByMarcaVentas(marca.id)

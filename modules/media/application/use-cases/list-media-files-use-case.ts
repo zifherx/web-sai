@@ -3,7 +3,7 @@ import type {
   PaginatedMediaResponseDto,
 } from "@/modules/media/application/dtos/media.dto"
 import { MediaFileMapper } from "@/modules/media/application/ports/media-file.mapper"
-import type { IMediaRepository } from "@/modules/media/domain/repositories/IMediaRepository"
+import type { IMediaRepository } from "@/modules/media/domain/repositories/media,repository"
 
 const DEFAULT_LIMIT = 50
 const MAX_LIMIT = 200

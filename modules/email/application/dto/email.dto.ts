@@ -15,13 +15,10 @@ export const SendLeadCorporativoEmailSchema = z.object({
   ruc: z.string().min(1, "El RUC es requerido"),
 })
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-
 export type SendReclamoEmailDTO = z.infer<typeof SendReclamoEmailSchema>
 export type SendLeadCorporativoEmailDTO = z.infer<
   typeof SendLeadCorporativoEmailSchema
 >
-
 export type EmailResponseDTO = {
   id?: string
 }

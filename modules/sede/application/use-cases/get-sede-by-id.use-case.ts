@@ -1,7 +1,7 @@
 import { type SedeResponseDTO } from "@/modules/sede/application/dtos/sede.dto"
-import { SedeMapper } from "@/modules/sede/application/ports/sede.mapper"
-import { SedeNotFoundError } from "@/modules/sede/domain/errors/SedeDomainError"
-import { type ISedeRepository } from "@/modules/sede/domain/repositories/ISedeRepository"
+import { SedeMapper } from "@/modules/sede/application/sede.mapper"
+import { SedeNotFoundError } from "@/modules/sede/domain/sede.errors"
+import { type ISedeRepository } from "@/modules/sede/domain/sede.repository"
 
 export class GetSedeByIdUseCase {
   constructor(private readonly repository: ISedeRepository) {}

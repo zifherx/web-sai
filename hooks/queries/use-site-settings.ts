@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { siteSettingsKeys } from "@/hooks/query-keys"
 import { siteSettingsService } from "@/services/site-settings.service"
 import { type SiteSettingsType } from "@/types/site-settings.types"

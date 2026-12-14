@@ -1,10 +1,11 @@
-import { type IEmailPort } from "@/modules/email/domain/repository/IEmailRepository"
+/* eslint-disable no-console */
+import { type IEmailPort } from "@/modules/email/domain/email.repository"
 import {
   type SendCitaEmailParams,
   type SendEmailResult,
   type SendLeadCorporativoEmailParams,
   type SendReclamoEmailParams,
-} from "@/modules/email/domain/types/EmailTypes"
+} from "@/modules/email/domain/email.types"
 
 export class FakeEmailAdapter implements IEmailPort {
   async sendCita(params: SendCitaEmailParams): Promise<SendEmailResult> {
@@ -18,12 +19,12 @@ export class FakeEmailAdapter implements IEmailPort {
   }
 
   async sendLeadCorporativo(
-    params: SendLeadCorporativoEmailParams
+    _params: SendLeadCorporativoEmailParams
   ): Promise<SendEmailResult> {
     return { success: true, id: "fake-id-test" }
   }
 
-  async sendReclamo(params: SendReclamoEmailParams): Promise<SendEmailResult> {
+  async sendReclamo(_params: SendReclamoEmailParams): Promise<SendEmailResult> {
     return { success: true, id: "fake-id-test" }
   }
 }

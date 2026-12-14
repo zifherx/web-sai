@@ -5,7 +5,7 @@ export interface ILegalParrafo {
 
 export interface ILegalSection {
   id: string
-  title?: string // opcional: algunas secciones no tienen subtítulo
+  title?: string
   parrafos: ILegalParrafo[]
   indentLevel?: 0 | 1 | 2
 }

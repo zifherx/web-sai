@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           width={500}
           height={150}
         />
-        <h1 className="text-2xl font-bold">By Ziphonex Tech</h1>
+        <p className="text-2xl font-bold">By Ziphonex Tech</p>
         <Link href="/" className="font-textItalicMedium mt-5 hover:underline">
           Volver a la web
         </Link>
