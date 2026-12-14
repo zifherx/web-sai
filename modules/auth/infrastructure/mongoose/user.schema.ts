@@ -10,7 +10,7 @@ export interface UserDocument extends Document {
   email: string
   emailVerified: boolean
   rol: RolUsuario
-  sedeId: string
+  sedeId: string | null
 }
 
 const UserSchema = new Schema<UserDocument>(

@@ -6,5 +6,10 @@ export interface IUserRepository {
   findByEmail(email: string): Promise<Usuario | null>
   findAll(): Promise<Usuario[]>
   existeAlgunUsuario(): Promise<boolean>
-  actualizarRol(usuarioId: string, rol: RolUsuario): Promise<void>
+  asignarAcceso(usuarioId: string, acceso: AccesoUsuario): Promise<void>
+}
+
+export interface AccesoUsuario {
+  rol: RolUsuario
+  sedeId: string | null
 }

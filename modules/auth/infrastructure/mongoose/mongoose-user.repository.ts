@@ -1,8 +1,10 @@
-import { type IUserRepository } from "@/modules/auth/application/ports/user-repository.port"
+import {
+  type AccesoUsuario,
+  type IUserRepository,
+} from "@/modules/auth/application/ports/user-repository.port"
 import { type Usuario } from "@/modules/auth/domain/usuario.entity"
 import { toUsuarioEntity } from "@/modules/auth/infrastructure/mongoose/mongoose-user.mapper"
 import { UserModel } from "@/modules/auth/infrastructure/mongoose/user.schema"
-import { type RolUsuario } from "@/shared/domain/rol-usuario"
 
 export class MongooseUserRepository implements IUserRepository {
   async findById(id: string): Promise<Usuario | null> {
@@ -25,10 +27,13 @@ export class MongooseUserRepository implements IUserRepository {
     return existe !== null
   }
 
-  async actualizarRol(usuarioId: string, rol: RolUsuario): Promise<void> {
+  async asignarAcceso(
+    usuarioId: string,
+    { rol, sedeId }: AccesoUsuario
+  ): Promise<void> {
     await UserModel.findByIdAndUpdate(
       usuarioId,
-      { rol },
+      { rol, sedeId },
       { returnDocument: "after" }
     )
   }
