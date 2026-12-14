@@ -1,6 +1,7 @@
 import { attachDatabasePool } from "@vercel/functions"
 import { betterAuth } from "better-auth"
 import { mongodbAdapter } from "better-auth/adapters/mongodb"
+import { APIError, createAuthMiddleware } from "better-auth/api"
 import { nextCookies } from "better-auth/next-js"
 import { MongoClient } from "mongodb"
 
@@ -21,6 +22,16 @@ const client = (globalForAuth._authMongoClient ??= new MongoClient(
 
 attachDatabasePool(client)
 
+const PUBLIC_SIGN_UP_PATHS = new Set(["/sign-up/email"])
+
+export const blockPublicSignUp = createAuthMiddleware(async (ctx) => {
+  if (ctx.request && PUBLIC_SIGN_UP_PATHS.has(ctx.path)) {
+    throw new APIError("FORBIDDEN", {
+      message: "El registro público está deshabilitado",
+    })
+  }
+})
+
 export const auth = betterAuth({
   database: mongodbAdapter(client.db(), { client }),
   secret: process.env.BETTER_AUTH_SECRET!,
@@ -37,11 +48,17 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       rol: { type: "string", defaultValue: "sede", input: false },
-      sedeId: { type: "string", required: false, defaultValue: "" },
+      sedeId: {
+        type: "string",
+        required: false,
+        defaultValue: "",
+        input: false,
+      },
     },
   },
   trustedOrigins: (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
     .split(",")
     .filter(Boolean),
+  hooks: { before: blockPublicSignUp },
   plugins: [nextCookies()],
 })

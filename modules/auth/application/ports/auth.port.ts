@@ -17,7 +17,6 @@ export interface SignUpInput {
   email: string
   password: string
   name: string
-  sedeId?: string
 }
 
 export interface IAuthPort {

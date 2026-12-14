@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
   type IAuthPort,
   type SignUpInput,
@@ -14,21 +13,21 @@ export class BetterAuthAdapter implements IAuthPort {
     try {
       const result = await auth.api.signInEmail({ body: { email, password } })
       return { usuarioId: result.user.id, token: result.token }
-    } catch (err) {
+    } catch (_err) {
       throw new CredencialesInvalidasError()
     }
   }
 
-  async signUp({ email, name, password, sedeId }: SignUpInput) {
+  async signUp({ email, name, password }: SignUpInput) {
     try {
       const result = await auth.api.signUpEmail({
-        body: { email, password, name, sedeId },
+        body: { email, password, name },
       })
       return {
         usuarioId: result.user.id,
         token: result.token,
       }
-    } catch (err) {
+    } catch (_err) {
       throw new UsuarioYaExisteError(email)
     }
   }

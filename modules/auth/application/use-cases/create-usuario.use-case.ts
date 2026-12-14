@@ -23,10 +23,12 @@ export class CreateUsuarioUseCase {
       email: input.email,
       password: input.password,
       name: input.nombre,
-      sedeId: input.sedeId,
     })
 
-    await this.userRepository.actualizarRol(usuarioId, input.rol)
+    await this.userRepository.asignarAcceso(usuarioId, {
+      rol: input.rol,
+      sedeId: input.sedeId,
+    })
 
     const usuario = await this.userRepository.findById(usuarioId)
     if (!usuario) throw new UsuarioNoEncontradoError(usuarioId)

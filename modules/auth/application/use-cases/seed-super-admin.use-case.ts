@@ -24,7 +24,10 @@ export class SeedSuperAdminUseCase {
       name: input.nombre,
     })
 
-    await this.userRepository.actualizarRol(usuarioId, "admin")
+    await this.userRepository.asignarAcceso(usuarioId, {
+      rol: "admin",
+      sedeId: null,
+    })
 
     return { usuarioId }
   }
