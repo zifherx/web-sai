@@ -20,6 +20,7 @@ export interface ILegalPage {
   heading: string
   sections: ILegalSection[]
   subsections?: ILegalSubsection[]
+  active?: boolean
 }
 
 export type LEGAL_ARTICLE_PROPS = {
