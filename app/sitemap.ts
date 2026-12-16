@@ -17,6 +17,7 @@ const STATIC_ROUTES = [
   "/nosotros/ubicanos",
   "/legal/promociones",
   "/legal/promociones/sorteo-geely-monjaro",
+  "/legal/promociones/sorteo-navidad-en-marcha",
   "/legal/terminos-condiciones",
   "/legal/accesibilidad",
   "/legal/copyright",
