@@ -4,7 +4,7 @@ import {
   SedeIdSchema,
   SedeSlugSchema,
   UpdateSedeSchema,
-} from "@/modules/sede/application/dtos/sede.dto"
+} from "@/modules/sede/application/dto/sede.dto"
 import { sedeFactory } from "@/modules/sede/infrastructure/sede.factory"
 import { apiHandler } from "@/shared/presentation/http/api-handler"
 import { ResponseFactory } from "@/shared/presentation/http/response-factory"

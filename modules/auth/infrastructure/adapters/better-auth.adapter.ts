@@ -5,7 +5,7 @@ import {
 import {
   CredencialesInvalidasError,
   UsuarioYaExisteError,
-} from "@/modules/auth/domain/auth-errors"
+} from "@/modules/auth/domain/auth.errors"
 import { auth } from "@/shared/infrastructure/auth/better-auth.config"
 
 export class BetterAuthAdapter implements IAuthPort {

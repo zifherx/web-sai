@@ -1,4 +1,4 @@
-import { type ReclamoResponseDTO } from "@/modules/reclamo/application/dtos/reclamo.dto"
+import { type ReclamoResponseDTO } from "@/modules/reclamo/application/dto/reclamo.dto"
 import { ReclamoMapper } from "@/modules/reclamo/application/reclamo.mapper"
 import { ReclamoNotFoundError } from "@/modules/reclamo/domain/reclamo.errors"
 import { type IReclamoRepository } from "@/modules/reclamo/domain/reclamo.repository"

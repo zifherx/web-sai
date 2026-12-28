@@ -1,3 +1,8 @@
+import {
+  IdParamSchema,
+  objectId,
+  optionalObjectId,
+} from "@/shared/application/validation/object-id.schema"
 import { z } from "zod"
 
 const ColorSchema = z.object({
@@ -29,8 +34,8 @@ export const CreateVehiculoSchema = z.object({
   imageUrl: z.string().url("Debe ser una URL válida"),
   precioBase: z.number().min(0, "El precio no puede ser negativo"),
   fichaTecnica: z.url("Debe ser una URL válida").or(z.literal("")),
-  marcaId: z.string().min(24, "ID de marca inválido").max(24),
-  carroceriaId: z.string().min(24, "ID de carrocería inválido").max(24),
+  marcaId: objectId("ID de marca inválido"),
+  carroceriaId: objectId("ID de carrocería inválido"),
   isEntrega48H: z.boolean(),
   isGLP: z.boolean(),
   isLiquidacion: z.boolean().default(false),
@@ -46,21 +51,19 @@ export const CreateVehiculoSchema = z.object({
 
 export const UpdateVehiculoSchema = CreateVehiculoSchema.partial()
 
-export const VehiculoIdSchema = z.object({
-  id: z.string().length(24, "ID de MongoDB inválido"),
-})
+export const VehiculoIdSchema = IdParamSchema
 
 export const VehiculoSlugSchema = z.object({
   slug: z.string().min(1, "El slug es requerido"),
 })
 
 export const VehiculoMarcaSchema = z.object({
-  marcaId: z.string().length(24, "ID de marca inválido"),
+  marcaId: objectId("ID de marca inválido"),
 })
 
 export const VehiculoFiltersSchema = z.object({
-  marcaId: z.string().optional(),
-  carroceriaId: z.string().optional(),
+  marcaId: optionalObjectId("ID de marca inválido"),
+  carroceriaId: optionalObjectId("ID de carrocería inválido"),
   isActive: z.coerce.boolean().optional(),
   isNuevo: z.coerce.boolean().optional(),
   isGLP: z.coerce.boolean().optional(),

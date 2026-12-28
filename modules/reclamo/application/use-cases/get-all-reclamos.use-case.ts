@@ -1,7 +1,7 @@
 import {
   type ReclamoFiltersDTO,
   type ReclamoResponseDTO,
-} from "@/modules/reclamo/application/dtos/reclamo.dto"
+} from "@/modules/reclamo/application/dto/reclamo.dto"
 import { ReclamoMapper } from "@/modules/reclamo/application/reclamo.mapper"
 import {
   type IReclamoRepository,

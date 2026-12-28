@@ -2,11 +2,11 @@ import {
   LEGAL_SLUGS,
   LegalPageEntity,
   type LegalSlug,
-} from "@/modules/legal/domain/entities/legal-page"
+} from "@/modules/legal/domain/legal-page.entity"
 import {
   type ICreateLegalPageData,
   type ILegalPageRepository,
-} from "@/modules/legal/domain/repositories/legal-page.repository"
+} from "@/modules/legal/domain/legal-page.repository"
 import {
   type LegalPageFields,
   type LegalPageLean,

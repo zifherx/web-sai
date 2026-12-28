@@ -1,12 +1,12 @@
 import {
   LEGAL_SLUGS,
   type LegalSlug,
-} from "@/modules/legal/domain/entities/legal-page"
+} from "@/modules/legal/domain/legal-page.entity"
 import {
   type VersionedContentDocFields,
   versionedContentFields,
 } from "@/shared/infrastructure/content-versioning/mongoose/versioned-content.subschema"
-import { model, models, Schema, type Types, type Model } from "mongoose"
+import { model, type Model, models, Schema, type Types } from "mongoose"
 
 export interface LegalPageFields extends VersionedContentDocFields {
   slug: LegalSlug

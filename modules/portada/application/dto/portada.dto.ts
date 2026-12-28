@@ -1,3 +1,4 @@
+import { IdParamSchema } from "@/shared/application/validation/object-id.schema"
 import { z } from "zod"
 
 export const CreatePortadaSchema = z.object({
@@ -13,9 +14,7 @@ export const CreatePortadaSchema = z.object({
 
 export const UpdatePortadaSchema = CreatePortadaSchema.partial()
 
-export const PortadaIdSchema = z.object({
-  id: z.string().length(24, "ID de MongoDB inválido"),
-})
+export const PortadaIdSchema = IdParamSchema
 
 export const VehiculoFiltersSchema = z.object({})
 

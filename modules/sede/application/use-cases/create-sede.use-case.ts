@@ -1,7 +1,7 @@
 import type {
   CreateSedeDTO,
   SedeResponseDTO,
-} from "@/modules/sede/application/dtos/sede.dto"
+} from "@/modules/sede/application/dto/sede.dto"
 import { SedeMapper } from "@/modules/sede/application/sede.mapper"
 import { SedeAlreadyExistsError } from "@/modules/sede/domain/sede.errors"
 import type { ISedeRepository } from "@/modules/sede/domain/sede.repository"

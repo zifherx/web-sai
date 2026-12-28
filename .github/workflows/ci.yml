@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, release, main]
+  push:
+    branches: [develop, release, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "22"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  # Hace cumplir el flujo develop → release → main (los rulesets no pueden
+  # restringir la rama de origen de un PR).
+  branch-flow:
+    name: branch-flow
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validar rama de origen del PR
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "Push o ejecución manual: no aplica."; exit 0
+          fi
+          case "$BASE" in
+            main)
+              if [ "$HEAD" != "release" ] && [[ "$HEAD" != hotfix/* ]]; then
+                echo "::error::A main solo se llega desde release o hotfix/* (origen: $HEAD)."; exit 1
+              fi ;;
+            release)
+              if [ "$HEAD" != "develop" ] && [[ "$HEAD" != hotfix/* ]]; then
+                echo "::error::A release solo se llega desde develop o hotfix/* (origen: $HEAD)."; exit 1
+              fi ;;
+          esac
+          echo "OK: $HEAD → $BASE"
+
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      # Toma la versión de "packageManager" en package.json (pnpm@10.33.0).
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Instalar dependencias (lockfile congelado, igual que Vercel)
+        run: pnpm install --frozen-lockfile
+
+      - name: Auditoría de dependencias (falla con avisos altos o críticos)
+        run: pnpm audit --audit-level=high
+
+      - name: Tipos
+        run: pnpm typecheck
+
+      - name: ESLint (incluye las reglas de arquitectura)
+        run: pnpm lint:ci
+
+      - name: Tests unitarios
+        run: pnpm test
+
+  integration:
+    name: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # mongodb-memory-server descarga mongod la primera vez; se cachea.
+      MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Caché de binarios de MongoDB
+        uses: actions/cache@v5
+        with:
+          path: /home/runner/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: mongodb-binaries-${{ runner.os }}-
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Tests de integración (MongoMemoryServer)
+        run: pnpm test:integration

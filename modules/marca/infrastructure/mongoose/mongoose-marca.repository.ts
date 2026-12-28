@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { MarcaEntity } from "@/modules/marca/domain/marca.entity"
 import { type IMarcaRepository } from "@/modules/marca/domain/marca.repository"
-import { type MarcaDocument } from "@/modules/marca/infrastructure/mongoose/marca-model.schema"
+import { type MarcaDocument } from "@/modules/marca/infrastructure/mongoose/marca.schema"
 import { type Model } from "mongoose"
 
 export class MongooseMarcaRepository implements IMarcaRepository {

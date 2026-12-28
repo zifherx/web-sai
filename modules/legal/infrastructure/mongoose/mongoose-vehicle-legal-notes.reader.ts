@@ -1,7 +1,7 @@
 import {
   type IVehicleLegalNotesReader,
   type VehicleLegalNoteView,
-} from "@/modules/legal/domain/repositories/vehicle-legal-notes.reader"
+} from "@/modules/legal/domain/vehicle-legal-notes.reader"
 import { type VehiculoDocument } from "@/modules/vehiculo/infrastructure/mongoose/vehiculo.schema"
 import { type RichContent } from "@/shared/domain/rich-text/rich-content"
 import { type Model } from "mongoose"

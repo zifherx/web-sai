@@ -1,15 +1,7 @@
-import tsconfigPaths from "vite-tsconfig-paths"
 import { defineConfig } from "vitest/config"
 
-/**
- * Proyecto: INTEGRATION TESTS — WEB SAI
- *
- * Cubre: repositorios Mongoose contra MongoMemoryServer.
- *
- * Convención: **\/*.integration.test.ts
- */
 export default defineConfig({
-  plugins: [tsconfigPaths()],
+  resolve: { tsconfigPaths: true },
   test: {
     name: "integration",
     environment: "node",

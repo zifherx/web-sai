@@ -5,10 +5,10 @@ import {
   EntityQuerySchema,
   MediaIdSchema,
   RenameSchema,
-} from "@/modules/media/application/dtos/media.dto"
-import { type EntityType } from "@/modules/media/domain/entities/media-file.entity"
-import { mediaFactory } from "@/modules/media/factories/media.factory"
-import { parseMediaQueryParams } from "@/modules/media/helpers/parse-media-query-params.helper"
+} from "@/modules/media/application/dto/media.dto"
+import { type EntityType } from "@/modules/media/domain/media-file.entity"
+import { mediaFactory } from "@/modules/media/infrastructure/media.factory"
+import { parseMediaQueryParams } from "@/modules/media/presentation/media.query-params"
 import { apiHandler } from "@/shared/presentation/http/api-handler"
 import { ResponseFactory } from "@/shared/presentation/http/response-factory"
 import { type RouteContext } from "@/shared/presentation/http/route-context"

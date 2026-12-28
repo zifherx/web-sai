@@ -1,8 +1,10 @@
-import { RegisterUploadedFileUseCase } from "@/modules/media/application/use-cases"
+import { RegisterUploadedFileUseCase } from "@/modules/media/application/use-cases/register-uploaded-file.use-case"
 import { MongooseMediaRepository } from "@/modules/media/infrastructure/mongoose/mongoose-media.repository"
 import { auth } from "@/shared/infrastructure/auth/better-auth.config"
 import { hasPermission } from "@/shared/infrastructure/auth/permissions"
 import { connectDB } from "@/shared/infrastructure/connection"
+import { applyRateLimit } from "@/shared/presentation/http/rate-limit.guard"
+import { type NextRequest } from "next/server"
 import { createUploadthing, type FileRouter } from "uploadthing/next"
 import { UploadThingError } from "uploadthing/server"
 
@@ -21,8 +23,10 @@ export interface IFile {
 const f = createUploadthing()
 
 /**
- * Middleware de UploadThing: exige sesión (401) y permiso `media:create` (403).
- * Mismo criterio que la matriz RBAC usada por `apiHandler`.
+ * Middleware de UploadThing: exige sesión, permiso `media:create` y aplica el
+ * rate limit del tier `authenticated` por usuario (el mismo de las mutaciones
+ * con `apiHandler`). UploadThing no tiene código 429: el exceso responde 403
+ * con un mensaje claro. Si Upstash falla, el limitador falla abierto.
  */
 async function requireMediaCreate(req: Request) {
   const session = await auth.api.getSession({ headers: req.headers })
@@ -36,6 +40,18 @@ async function requireMediaCreate(req: Request) {
     throw new UploadThingError({
       code: "FORBIDDEN",
       message: "No tienes permisos para subir archivos",
+    })
+  }
+  const limit = await applyRateLimit(
+    req as NextRequest,
+    "authenticated",
+    session.user.id
+  )
+  if (!limit.allowed) {
+    throw new UploadThingError({
+      code: "FORBIDDEN",
+      message:
+        "Demasiadas subidas seguidas. Espera un minuto e inténtalo de nuevo.",
     })
   }
   return { uploadedBy: session.user.id }

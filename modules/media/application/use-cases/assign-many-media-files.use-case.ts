@@ -1,11 +1,11 @@
 import type {
   AssignManyMediaFilesDto,
   MediaFileResponseDto,
-} from "@/modules/media/application/dtos/media.dto"
-import { MediaFileMapper } from "@/modules/media/application/ports/media-file.mapper"
-import { MediaFileNotFoundError } from "@/modules/media/domain/errors/media-domain.error"
-import type { IMediaRepository } from "@/modules/media/domain/repositories/media,repository"
-import { EntityAssignment } from "@/modules/media/domain/value-objects/EntityAssignment"
+} from "@/modules/media/application/dto/media.dto"
+import { MediaFileMapper } from "@/modules/media/application/media.mapper"
+import { MediaFileNotFoundError } from "@/modules/media/domain/media.errors"
+import type { IMediaRepository } from "@/modules/media/domain/media.repository"
+import { EntityAssignment } from "@/modules/media/domain/value-objects/entity-assignment"
 
 export class AssignManyMediaFilesUseCase {
   constructor(private readonly mediaRepository: IMediaRepository) {}

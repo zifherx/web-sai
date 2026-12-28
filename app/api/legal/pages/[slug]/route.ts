@@ -1,5 +1,7 @@
-import { type SlugContext } from "@/modules/legal/helpers/legal.helper"
-import { getLegalPageHandler } from "@/modules/legal/presentation/legal.controller"
+import {
+  getLegalPageHandler,
+  type SlugContext,
+} from "@/modules/legal/presentation/legal.controller"
 import { type NextRequest } from "next/server"
 
 export const GET = (req: NextRequest, ctx: SlugContext) =>

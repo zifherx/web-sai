@@ -1,6 +1,6 @@
 {
   "name": "web-sai",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "private": true,
   "scripts": {
@@ -16,14 +16,16 @@
     "lint:ci": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --project unit",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
+    "test:all": "vitest run",
     "test:watch": "vitest --project unit",
     "test:ui": "vitest --ui --project unit",
     "test:coverage": "vitest run --project unit --coverage",
     "test:coverage:integration": "vitest run --project integration --coverage",
     "test:coverage:all": "vitest run --coverage",
+    "snapshot": "git archive --format=zip --output=../web-sai.zip HEAD",
     "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
   "dependencies": {
@@ -90,7 +92,6 @@
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.72.0",
-    "vite-tsconfig-paths": "6.1.1",
     "vitest": "4.1.12"
   },
   "packageManager": "pnpm@10.33.0"

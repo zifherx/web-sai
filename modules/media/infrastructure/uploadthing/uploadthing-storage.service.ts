@@ -1,5 +1,5 @@
-import { MediaDeleteFailedError } from "@/modules/media/domain/errors/media-domain.error"
-import type { IStorageService } from "@/modules/media/domain/repositories/IStorageService"
+import { MediaDeleteFailedError } from "@/modules/media/domain/media.errors"
+import type { IStorageService } from "@/modules/media/domain/storage.port"
 import { getUTApi } from "@/modules/media/infrastructure/uploadthing/ut-api.singleton"
 
 export class UploadThingStorageService implements IStorageService {

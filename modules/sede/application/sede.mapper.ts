@@ -1,4 +1,4 @@
-import { type SedeResponseDTO } from "@/modules/sede/application/dtos/sede.dto"
+import { type SedeResponseDTO } from "@/modules/sede/application/dto/sede.dto"
 import { type SedeEntity } from "@/modules/sede/domain/sede.entity"
 
 export class SedeMapper {

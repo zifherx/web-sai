@@ -1,4 +1,4 @@
-import { GetAllBitacorasUseCase } from "@/modules/bitacora/application/use-case/get-all-bitacoras.use-case"
+import { GetAllBitacorasUseCase } from "@/modules/bitacora/application/use-cases/get-all-bitacoras.use-case"
 import { type IBitacoraLogPort } from "@/modules/bitacora/domain/bitacora.repository"
 import { BitacoraLogger } from "@/modules/bitacora/infrastructure/logger/bitacora.logger"
 import { BitacoraModel } from "@/modules/bitacora/infrastructure/mongoose/bitacora.schema"

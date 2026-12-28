@@ -1,8 +1,8 @@
+import { type Usuario } from "@/modules/auth/domain/usuario.entity"
 import {
   type AccesoUsuario,
   type IUserRepository,
-} from "@/modules/auth/application/ports/user-repository.port"
-import { type Usuario } from "@/modules/auth/domain/usuario.entity"
+} from "@/modules/auth/domain/usuario.repository"
 import { toUsuarioEntity } from "@/modules/auth/infrastructure/mongoose/mongoose-user.mapper"
 import { UserModel } from "@/modules/auth/infrastructure/mongoose/user.schema"
 

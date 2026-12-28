@@ -1,0 +1,48 @@
+# Dueños del código: GitHub pide automáticamente su revisión en cada PR.
+
+# Sintaxis: <patrón> @usuario (o @org/equipo). Si varias reglas coinciden,
+
+# gana la ÚLTIMA. Los patrones siguen las reglas de .gitignore.
+
+#
+
+# Hoy hay un solo dueño, así que la regla global ya lo cubre todo. Las rutas
+
+# de abajo documentan qué es sensible y quedan listas para sumar a un segundo
+
+# revisor (agrega su @usuario al final de cada línea).
+
+#
+
+# ⚠ No actives "Require review from Code Owners" en los rulesets mientras el
+
+# único dueño sea quien abre los PRs: nadie más podría aprobarlos.
+
+-                                   @zifherx
+
+# Gobierno del repo: CI, dependencias, finales de línea y reglas de arquitectura
+
+/.github/ @zifherx
+/.gitattributes @zifherx
+/.gitignore @zifherx
+/package.json @zifherx
+/pnpm-lock.yaml @zifherx
+/pnpm-workspace.yaml @zifherx
+/eslint.config.mjs @zifherx
+/tsconfig.json @zifherx
+/next.config.ts @zifherx
+/vitest\*.config.ts @zifherx
+
+# Seguridad: sesión, permisos (RBAC), rate limit, proxy y respuestas de la API
+
+/proxy.ts @zifherx
+/modules/auth/ @zifherx
+/shared/infrastructure/auth/ @zifherx
+/shared/infrastructure/rate-limit/ @zifherx
+/shared/presentation/http/ @zifherx
+/app/api/ @zifherx
+
+# Contenido legal (bases de promociones con efecto frente a Indecopi)
+
+/constants/legal.constants.ts @zifherx
+/modules/legal/ @zifherx

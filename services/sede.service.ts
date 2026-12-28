@@ -14,7 +14,7 @@ export const sedeService = {
     const { data } = await httpClient.get<APIResponse<SedeType[]>>(
       "/sede/active",
       {
-        params: { filters },
+        params: filters,
       }
     )
     return data.data

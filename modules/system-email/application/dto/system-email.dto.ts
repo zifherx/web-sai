@@ -1,3 +1,4 @@
+import { IdParamSchema } from "@/shared/application/validation/object-id.schema"
 import z from "zod/v3"
 
 export const VALID_AREAS = [
@@ -14,9 +15,7 @@ export const CreateSystemEmailSchema = z.object({
   isActive: z.boolean().default(true),
 })
 
-export const SystemEmailIdSchema = z.object({
-  id: z.string().length(24, "ID de MongoDB inválido"),
-})
+export const SystemEmailIdSchema = IdParamSchema
 
 export const SystemEmailAreaSchema = z.object({
   area: z.string().min(1, "El área es requerida"),

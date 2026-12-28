@@ -1,8 +1,8 @@
-import type { MediaFileResponseDto } from "@/modules/media/application/dtos/media.dto"
-import { MediaFileMapper } from "@/modules/media/application/ports/media-file.mapper"
-import type { EntityType } from "@/modules/media/domain/entities/media-file.entity"
-import { MediaDomainError } from "@/modules/media/domain/errors/media-domain.error"
-import type { IMediaRepository } from "@/modules/media/domain/repositories/media,repository"
+import type { MediaFileResponseDto } from "@/modules/media/application/dto/media.dto"
+import { MediaFileMapper } from "@/modules/media/application/media.mapper"
+import type { EntityType } from "@/modules/media/domain/media-file.entity"
+import { MediaDomainError } from "@/modules/media/domain/media.errors"
+import type { IMediaRepository } from "@/modules/media/domain/media.repository"
 
 export interface GetMediaFilesByEntityDto {
   entityType: EntityType

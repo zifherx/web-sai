@@ -105,10 +105,6 @@ export const buildPath = (segments: string[], index: number): string => {
   return "/" + segments.slice(0, index + 1).join("/")
 }
 
-export function toGlobalPlain<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value))
-}
-
 export const SETTINGS_TABS: SettingsTab[] = [
   {
     value: "mantenimiento",

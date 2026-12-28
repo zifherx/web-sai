@@ -1,5 +1,5 @@
 import { NovalyPayloadSchema } from "@/modules/novaly/application/dto/novaly.dto"
-import { novalyFactory } from "@/modules/novaly/infrastructure/novaly-factory"
+import { novalyFactory } from "@/modules/novaly/infrastructure/novaly.factory"
 import { connectDB } from "@/shared/infrastructure/connection"
 import { apiHandler } from "@/shared/presentation/http/api-handler"
 import { ResponseFactory } from "@/shared/presentation/http/response-factory"

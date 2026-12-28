@@ -1,5 +1,9 @@
 import { httpClient } from "@/lib/http/axios.client"
-import { type APIResponse, type IVehiculoFilters, type VehiculoType } from "@/types"
+import {
+  type APIResponse,
+  type IVehiculoFilters,
+  type VehiculoType,
+} from "@/types"
 
 export const vehiculoService = {
   getAll: async (filters?: IVehiculoFilters): Promise<VehiculoType[]> => {
@@ -15,7 +19,7 @@ export const vehiculoService = {
   ): Promise<VehiculoType[]> => {
     const { data } = await httpClient.get<APIResponse<VehiculoType[]>>(
       "/vehiculo/active",
-      { params: { filters } }
+      { params: filters }
     )
     return data.data
   },

@@ -3,7 +3,7 @@ import {
   MarcaIdSchema,
   MarcaSlugSchema,
   UpdateMarcaSchema,
-} from "@/modules/marca/application/dtos/marca.dto"
+} from "@/modules/marca/application/dto/marca.dto"
 import { marcaFactory } from "@/modules/marca/infrastructure/marca.factory"
 import { apiHandler } from "@/shared/presentation/http/api-handler"
 import { ResponseFactory } from "@/shared/presentation/http/response-factory"

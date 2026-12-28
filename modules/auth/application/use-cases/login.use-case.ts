@@ -3,8 +3,8 @@ import {
   type LoginOutput,
 } from "@/modules/auth/application/dto/login.dto"
 import { type IAuthPort } from "@/modules/auth/application/ports/auth.port"
-import { type IUserRepository } from "@/modules/auth/application/ports/user-repository.port"
-import { CredencialesInvalidasError } from "@/modules/auth/domain/auth-errors"
+import { CredencialesInvalidasError } from "@/modules/auth/domain/auth.errors"
+import { type IUserRepository } from "@/modules/auth/domain/usuario.repository"
 
 export class LoginUseCase {
   constructor(

@@ -1,4 +1,4 @@
-import { MarcaModel } from "@/modules/marca/infrastructure/mongoose/marca-model.schema"
+import { MarcaModel } from "@/modules/marca/infrastructure/mongoose/marca.schema"
 import { MongooseMarcaRepository } from "@/modules/marca/infrastructure/mongoose/mongoose-marca.repository"
 import { CreateSedeUseCase } from "@/modules/sede/application/use-cases/create-sede.use-case"
 import { DeleteSedeUseCase } from "@/modules/sede/application/use-cases/delete-sede.use-case"

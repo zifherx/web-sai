@@ -2,7 +2,7 @@ import {
   CreateReclamoSchema,
   ReclamoFiltersSchema,
   ReclamoIdSchema,
-} from "@/modules/reclamo/application/dtos/reclamo.dto"
+} from "@/modules/reclamo/application/dto/reclamo.dto"
 import { reclamoFactory } from "@/modules/reclamo/infrastructure/reclamo.factory"
 import { apiHandler } from "@/shared/presentation/http/api-handler"
 import { ResponseFactory } from "@/shared/presentation/http/response-factory"

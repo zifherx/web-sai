@@ -1,6 +1,6 @@
 import { IS_PRODUCTION, SITE_URL } from "@/lib/seo/site"
-import { marcaServerService } from "@/services/server/marca.server"
-import { vehiculoServerService } from "@/services/server/vehiculo.server"
+import { marcaQueries } from "@/modules/marca/presentation/marca.queries"
+import { vehiculoQueries } from "@/modules/vehiculo/presentation/vehiculo.queries"
 import type { MetadataRoute } from "next"
 
 export const revalidate = 3600
@@ -39,11 +39,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 }
 
 async function getCatalogoEntries(): Promise<MetadataRoute.Sitemap> {
-  const marcas = await marcaServerService.getActive()
+  const marcas = await marcaQueries.getActive()
 
   const porMarca = await Promise.all(
     marcas.map(async (marca) => {
-      const vehiculos = await vehiculoServerService.getByMarca(marca.id)
+      const vehiculos = await vehiculoQueries.getByMarca(marca.id)
       return vehiculos.map((vehiculo) => ({
         url: `${SITE_URL}/catalogo/${marca.slug}/${vehiculo.slug}`,
       }))

@@ -1,3 +1,4 @@
+import { ObjectIdSchema } from "@/shared/application/validation/object-id.schema"
 import {
   type ContentAuthor,
   type PublicationStatus,
@@ -5,10 +6,6 @@ import {
 } from "@/shared/domain/content-versioning/versioned-content"
 import { type RichContent } from "@/shared/domain/rich-text/rich-content"
 import { z } from "zod"
-
-export const ObjectIdSchema = z
-  .string()
-  .regex(/^[a-f\d]{24}$/i, "Identificador inválido")
 
 export const LockVersionSchema = z.number().int().nonnegative()
 

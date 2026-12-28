@@ -3,9 +3,9 @@ import {
   type LegalSeedResultDTO,
 } from "@/modules/legal/application/dto/legal.dto"
 import { ALL_LEGAL_PATHS } from "@/modules/legal/application/legal-public-paths"
-import { LegalPromotionEntity } from "@/modules/legal/domain/entities/legal-promotion"
-import { type ILegalPageRepository } from "@/modules/legal/domain/repositories/legal-page.repository"
-import { type ILegalPromotionRepository } from "@/modules/legal/domain/repositories/legal-promotion.repository"
+import { LegalPromotionEntity } from "@/modules/legal/domain/legal-promotion.entity"
+import { type ILegalPageRepository } from "@/modules/legal/domain/legal-page.repository"
+import { type ILegalPromotionRepository } from "@/modules/legal/domain/legal-promotion.repository"
 import { buildContentSnapshot } from "@/shared/application/content-versioning/build-content-snapshot"
 import { ContentRevision } from "@/shared/domain/content-versioning/content-revision"
 import {

@@ -1,10 +1,10 @@
 import { type PublicLegalPageDTO } from "@/modules/legal/application/dto/legal.dto"
-import { LegalMapper } from "@/modules/legal/application/ports/legal.mapper"
-import { type LegalSlug } from "@/modules/legal/domain/entities/legal-page"
-import { LegalPageNotFoundError } from "@/modules/legal/domain/errors/legal.error"
-import { type ILegalPageRepository } from "@/modules/legal/domain/repositories/legal-page.repository"
-import { type ILegalPromotionRepository } from "@/modules/legal/domain/repositories/legal-promotion.repository"
-import { type IVehicleLegalNotesReader } from "@/modules/legal/domain/repositories/vehicle-legal-notes.reader"
+import { LegalMapper } from "@/modules/legal/application/legal.mapper"
+import { type LegalSlug } from "@/modules/legal/domain/legal-page.entity"
+import { type ILegalPageRepository } from "@/modules/legal/domain/legal-page.repository"
+import { type ILegalPromotionRepository } from "@/modules/legal/domain/legal-promotion.repository"
+import { LegalPageNotFoundError } from "@/modules/legal/domain/legal.errors"
+import { type IVehicleLegalNotesReader } from "@/modules/legal/domain/vehicle-legal-notes.reader"
 import { type Clock, systemClock } from "@/shared/domain/ports/clock.port"
 
 export class GetPublicLegalPageUseCase {
@@ -33,8 +33,7 @@ export class GetPublicLegalPageUseCase {
     return LegalMapper.toPublicPageDTO(
       page,
       publication,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      promotions.filter((p: any) => p.isVisibleAt(now)),
+      promotions.filter((p) => p.isVisibleAt(now)),
       notes
     )
   }

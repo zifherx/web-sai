@@ -2,10 +2,10 @@ import {
   type CreateLegalPromotionDTO,
   type LegalPromotionDTO,
 } from "@/modules/legal/application/dto/legal.dto"
-import { LegalMapper } from "@/modules/legal/application/ports/legal.mapper"
-import { LegalPromotionEntity } from "@/modules/legal/domain/entities/legal-promotion"
-import { LegalPromotionSlugTakenError } from "@/modules/legal/domain/errors/legal.error"
-import { type ILegalPromotionRepository } from "@/modules/legal/domain/repositories/legal-promotion.repository"
+import { LegalMapper } from "@/modules/legal/application/legal.mapper"
+import { LegalPromotionEntity } from "@/modules/legal/domain/legal-promotion.entity"
+import { LegalPromotionSlugTakenError } from "@/modules/legal/domain/legal.errors"
+import { type ILegalPromotionRepository } from "@/modules/legal/domain/legal-promotion.repository"
 import { buildContentSnapshot } from "@/shared/application/content-versioning/build-content-snapshot"
 import {
   type ContentAuthor,
