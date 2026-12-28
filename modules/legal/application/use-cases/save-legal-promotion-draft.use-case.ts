@@ -2,9 +2,9 @@ import {
   type LegalPromotionDTO,
   type SaveLegalPromotionDraftDTO,
 } from "@/modules/legal/application/dto/legal.dto"
-import { LegalMapper } from "@/modules/legal/application/ports/legal.mapper"
-import { LegalPromotionNotFoundError } from "@/modules/legal/domain/errors/legal.error"
-import { type ILegalPromotionRepository } from "@/modules/legal/domain/repositories/legal-promotion.repository"
+import { LegalMapper } from "@/modules/legal/application/legal.mapper"
+import { LegalPromotionNotFoundError } from "@/modules/legal/domain/legal.errors"
+import { type ILegalPromotionRepository } from "@/modules/legal/domain/legal-promotion.repository"
 import { buildContentSnapshot } from "@/shared/application/content-versioning/build-content-snapshot"
 import { VersionConflictError } from "@/shared/domain/content-versioning/content-versioning.error"
 import { type ContentAuthor } from "@/shared/domain/content-versioning/versioned-content"

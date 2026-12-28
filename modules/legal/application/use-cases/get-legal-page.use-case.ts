@@ -1,8 +1,8 @@
 import { type LegalPageDTO } from "@/modules/legal/application/dto/legal.dto"
-import { LegalMapper } from "@/modules/legal/application/ports/legal.mapper"
-import { type LegalSlug } from "@/modules/legal/domain/entities/legal-page"
-import { LegalPageNotFoundError } from "@/modules/legal/domain/errors/legal.error"
-import { type ILegalPageRepository } from "@/modules/legal/domain/repositories/legal-page.repository"
+import { LegalMapper } from "@/modules/legal/application/legal.mapper"
+import { type LegalSlug } from "@/modules/legal/domain/legal-page.entity"
+import { LegalPageNotFoundError } from "@/modules/legal/domain/legal.errors"
+import { type ILegalPageRepository } from "@/modules/legal/domain/legal-page.repository"
 
 export class GetLegalPageUseCase {
   constructor(private readonly pages: ILegalPageRepository) {}

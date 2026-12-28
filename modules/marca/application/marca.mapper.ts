@@ -1,4 +1,4 @@
-import { type MarcaResponseDTO } from "@/modules/marca/application/dtos/marca.dto"
+import { type MarcaResponseDTO } from "@/modules/marca/application/dto/marca.dto"
 import { type MarcaEntity } from "@/modules/marca/domain/marca.entity"
 
 export class MarcaMapper {

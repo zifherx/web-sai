@@ -1,5 +1,5 @@
 import type { IMarcaRepository } from "@/modules/marca/domain/marca.repository"
-import type { SedeResponseDTO } from "@/modules/sede/application/dtos/sede.dto"
+import type { SedeResponseDTO } from "@/modules/sede/application/dto/sede.dto"
 import { SedeMapper } from "@/modules/sede/application/sede.mapper"
 import { SedeEntity } from "@/modules/sede/domain/sede.entity"
 import type { ISedeRepository } from "@/modules/sede/domain/sede.repository"

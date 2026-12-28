@@ -1,10 +1,10 @@
 import type {
   MediaFileResponseDto,
   RegisterUploadedFileDto,
-} from "@/modules/media/application/dtos/media.dto"
-import { MediaFileMapper } from "@/modules/media/application/ports/media-file.mapper"
-import { MediaFile } from "@/modules/media/domain/entities/media-file.entity"
-import type { IMediaRepository } from "@/modules/media/domain/repositories/media,repository"
+} from "@/modules/media/application/dto/media.dto"
+import { MediaFileMapper } from "@/modules/media/application/media.mapper"
+import { MediaFile } from "@/modules/media/domain/media-file.entity"
+import type { IMediaRepository } from "@/modules/media/domain/media.repository"
 
 export class RegisterUploadedFileUseCase {
   constructor(private readonly mediaRepository: IMediaRepository) {}

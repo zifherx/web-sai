@@ -57,6 +57,20 @@ export class ResponseFactory {
       )
     }
 
+    // Red de seguridad: un id mal formado que escapó a la validación con Zod
+    // (Mongoose lanza CastError) es un error del cliente, no un 500.
+    if (isCastError(err)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Identificador inválido",
+          error: "ValidationError",
+          issues: { [err.path]: [`Valor inválido para ${err.path}`] },
+        },
+        { status: 422 }
+      )
+    }
+
     if (isInfraUnavailable(err)) {
       console.error("[API] Infra no disponible:", err)
       return NextResponse.json(
@@ -94,4 +108,12 @@ const INFRA_ERROR_NAMES = new Set([
 
 function isInfraUnavailable(err: unknown): boolean {
   return err instanceof Error && INFRA_ERROR_NAMES.has(err.name)
+}
+
+function isCastError(err: unknown): err is Error & { path: string } {
+  return (
+    err instanceof Error &&
+    err.name === "CastError" &&
+    typeof (err as { path?: unknown }).path === "string"
+  )
 }

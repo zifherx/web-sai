@@ -6,6 +6,7 @@ overrides:
   braces: "3.0.3"
   cross-spawn: "7.1.2"
   dompurify: "3.5.1"
+  domutils: "4.1.2"
   effect: "3.22.6"
   engine.io: "6.6.13"
   fast-uri: "4.2.4"

@@ -1,7 +1,0 @@
-export * from "@/modules/media/application/use-cases/assign-many-media-files.use-case"
-export * from "@/modules/media/application/use-cases/assign-media-file.use-case"
-export * from "@/modules/media/application/use-cases/delete-many-media-miles.use-case"
-export * from "@/modules/media/application/use-cases/delete-media-file.use-case"
-export * from "@/modules/media/application/use-cases/get-media-files-by-entity.use-case"
-export * from "@/modules/media/application/use-cases/list-media-files-use-case"
-export * from "@/modules/media/application/use-cases/register-uploaded-file.use-case"

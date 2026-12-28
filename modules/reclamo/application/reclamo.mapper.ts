@@ -1,4 +1,4 @@
-import { type ReclamoResponseDTO } from "@/modules/reclamo/application/dtos/reclamo.dto"
+import { type ReclamoResponseDTO } from "@/modules/reclamo/application/dto/reclamo.dto"
 import { type ReclamoEntity } from "@/modules/reclamo/domain/reclamo.entity"
 
 export class ReclamoMapper {

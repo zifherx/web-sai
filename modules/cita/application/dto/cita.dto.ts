@@ -1,3 +1,8 @@
+import {
+  IdParamSchema,
+  objectId,
+  optionalObjectId,
+} from "@/shared/application/validation/object-id.schema"
 import { z } from "zod"
 
 export const CreateCitaSchema = z.object({
@@ -11,23 +16,21 @@ export const CreateCitaSchema = z.object({
   placa: z.string().min(1, "La placa es requerida"),
   kilometraje: z.string().min(1, "El kilometraje es requerido"),
   // IDs directos desde los selects del frontend
-  marcaId: z.string().length(24, "ID de marca inválido"),
+  marcaId: objectId("ID de marca inválido"),
   modeloId: z.string().optional().default(""), // opcional si es servicio sin modelo
   marcaFlat: z.string().min(1, "La marca es requerida"),
   modeloFlat: z.string().optional().default(""),
   // Servicio
-  sedeId: z.string().length(24, "ID de sede inválido"),
+  sedeId: objectId("ID de sede inválido"),
   ciudadSede: z.string().min(1, "La ciudad es requerida"),
   tipoServicio: z.string().min(1, "El tipo de servicio es requerido"),
   comentario: z.string().optional().default(""),
 })
 
-export const CitaIdSchema = z.object({
-  id: z.string().length(24, "ID de MongoDB inválido"),
-})
+export const CitaIdSchema = IdParamSchema
 
 export const CitaFiltersSchema = z.object({
-  sedeId: z.string().optional(),
+  sedeId: optionalObjectId("ID de sede inválido"),
   tipoServicio: z.string().optional(),
   from: z.string().optional(),
   to: z.string().optional(),

@@ -2,7 +2,7 @@ import {
   precioFormateadoPEN,
   precioFormateadoUSD,
 } from "@/lib/global.functions"
-import { type ReclamoResponseDTO } from "@/modules/reclamo/application/dtos/reclamo.dto"
+import { type ReclamoResponseDTO } from "@/modules/reclamo/application/dto/reclamo.dto"
 import { jsPDF } from "jspdf"
 
 export const makePDFCorreoReclamo = (

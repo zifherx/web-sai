@@ -1,16 +1,16 @@
 import {
   LEGAL_SLUGS,
   type LegalSlug,
-} from "@/modules/legal/domain/entities/legal-page"
+} from "@/modules/legal/domain/legal-page.entity"
 import {
   type PromotionAttachment,
   type PromotionValidityStatus,
-} from "@/modules/legal/domain/entities/legal-promotion"
+} from "@/modules/legal/domain/legal-promotion.entity"
 import {
-  ObjectIdSchema,
   SaveDraftSchema,
   type VersionedContentDTO,
 } from "@/shared/application/content-versioning/versioned-content.dto"
+import { ObjectIdSchema } from "@/shared/application/validation/object-id.schema"
 import {
   type ContentAuthor,
   type PublicationStatus,

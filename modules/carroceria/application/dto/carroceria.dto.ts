@@ -1,3 +1,4 @@
+import { IdParamSchema } from "@/shared/application/validation/object-id.schema"
 import { z } from "zod"
 
 export const CreateCarroceriaSchema = z.object({
@@ -12,9 +13,7 @@ export const CreateCarroceriaSchema = z.object({
 
 export const UpdateCarroceriaSchema = CreateCarroceriaSchema.partial()
 
-export const CarroceriaIdSchema = z.object({
-  id: z.string().length(24, "ID de MongoDB inválido"),
-})
+export const CarroceriaIdSchema = IdParamSchema
 
 export type CreateCarroceriaDTO = z.infer<typeof CreateCarroceriaSchema>
 export type UpdateCarroceriaDTO = z.infer<typeof UpdateCarroceriaSchema>

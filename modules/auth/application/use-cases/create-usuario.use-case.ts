@@ -3,11 +3,11 @@ import {
   type CreateUsuarioOutput,
 } from "@/modules/auth/application/dto/create-usuario.dto"
 import { type IAuthPort } from "@/modules/auth/application/ports/auth.port"
-import { type IUserRepository } from "@/modules/auth/application/ports/user-repository.port"
 import {
   UsuarioNoEncontradoError,
   UsuarioYaExisteError,
-} from "@/modules/auth/domain/auth-errors"
+} from "@/modules/auth/domain/auth.errors"
+import { type IUserRepository } from "@/modules/auth/domain/usuario.repository"
 
 export class CreateUsuarioUseCase {
   constructor(

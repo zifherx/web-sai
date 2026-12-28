@@ -1,7 +1,7 @@
 import {
   type CreateMarcaDTO,
   type MarcaResponseDTO,
-} from "@/modules/marca/application/dtos/marca.dto"
+} from "@/modules/marca/application/dto/marca.dto"
 import { MarcaMapper } from "@/modules/marca/application/marca.mapper"
 import { MarcaEntity } from "@/modules/marca/domain/marca.entity"
 import { MarcaAlreadyExistsError } from "@/modules/marca/domain/marca.errors"

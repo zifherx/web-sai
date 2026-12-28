@@ -1,5 +1,5 @@
 import { type IUsuario } from "@/modules/auth/application/dto/usuario.dto"
-import { type IUserRepository } from "@/modules/auth/application/ports/user-repository.port"
+import { type IUserRepository } from "@/modules/auth/domain/usuario.repository"
 
 export class ListUsuariosUseCase {
   constructor(private readonly userRepository: IUserRepository) {}

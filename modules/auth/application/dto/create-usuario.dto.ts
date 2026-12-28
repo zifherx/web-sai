@@ -1,4 +1,5 @@
 import { type IUsuario } from "@/modules/auth/application/dto/usuario.dto"
+import { objectId } from "@/shared/application/validation/object-id.schema"
 import { ROLES_USUARIO } from "@/shared/domain/rol-usuario"
 import z from "zod"
 
@@ -8,10 +9,7 @@ export const createUsuarioSchema = z
     password: z.string().min(8),
     nombre: z.string().min(2),
     rol: z.enum(ROLES_USUARIO),
-    sedeId: z
-      .string()
-      .regex(/^[a-f\d]{24}$/i, "Sede inválida")
-      .optional(),
+    sedeId: objectId("Sede inválida").optional(),
   })
   .superRefine((data, ctx) => {
     if (data.rol === "sede" && !data.sedeId) {

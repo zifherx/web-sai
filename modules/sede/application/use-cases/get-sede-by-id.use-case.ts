@@ -1,4 +1,4 @@
-import { type SedeResponseDTO } from "@/modules/sede/application/dtos/sede.dto"
+import { type SedeResponseDTO } from "@/modules/sede/application/dto/sede.dto"
 import { SedeMapper } from "@/modules/sede/application/sede.mapper"
 import { SedeNotFoundError } from "@/modules/sede/domain/sede.errors"
 import { type ISedeRepository } from "@/modules/sede/domain/sede.repository"

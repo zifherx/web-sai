@@ -1,16 +1,16 @@
 import { type CarroceriaResponseDTO } from "@/modules/carroceria/application/dto/carroceria.dto"
-import { type MarcaResponseDTO } from "@/modules/marca/application/dtos/marca.dto"
-import { type MediaFileResponseDto } from "@/modules/media/application/dtos/media.dto"
+import { type MarcaResponseDTO } from "@/modules/marca/application/dto/marca.dto"
+import { type MediaFileResponseDto } from "@/modules/media/application/dto/media.dto"
 import {
   type EntityType,
   type FieldName,
-} from "@/modules/media/domain/entities/media-file.entity"
+} from "@/modules/media/domain/media-file.entity"
 import { type PortadaResponseDTO } from "@/modules/portada/application/dto/portada.dto"
 import {
   type CoordenadasResponseDTO,
   type HorarioResponseDTO,
   type SedeResponseDTO,
-} from "@/modules/sede/application/dtos/sede.dto"
+} from "@/modules/sede/application/dto/sede.dto"
 import { type MarcaRef } from "@/modules/sede/domain/sede.entity"
 import {
   type ColorResponseDTO,

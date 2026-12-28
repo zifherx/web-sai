@@ -1,7 +1,7 @@
 import type {
   SedeFiltersDTO,
   SedeResponseDTO,
-} from "@/modules/sede/application/dtos/sede.dto"
+} from "@/modules/sede/application/dto/sede.dto"
 import { SedeMapper } from "@/modules/sede/application/sede.mapper"
 import type {
   ISedeRepository,

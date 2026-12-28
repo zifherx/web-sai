@@ -1,6 +1,6 @@
 import { type IAuthPort } from "@/modules/auth/application/ports/auth.port"
-import { type IUserRepository } from "@/modules/auth/application/ports/user-repository.port"
-import { SeedYaEjecutadoError } from "@/modules/auth/domain/auth-errors"
+import { SeedYaEjecutadoError } from "@/modules/auth/domain/auth.errors"
+import { type IUserRepository } from "@/modules/auth/domain/usuario.repository"
 
 interface SeedInput {
   email: string

@@ -10,14 +10,8 @@ import {
   SaveLegalPromotionDraftSchema,
   UpdateLegalPromotionSettingsSchema,
 } from "@/modules/legal/application/dto/legal.dto"
-import { LegalSeedUnauthorizedError } from "@/modules/legal/domain/errors/legal.error"
-import { legalFactory } from "@/modules/legal/factories/legal.factory"
-import {
-  type PromotionContext,
-  type PromotionRevisionContext,
-  type SlugContext,
-  type SlugRevisionContext,
-} from "@/modules/legal/helpers/legal.helper"
+import { LegalSeedUnauthorizedError } from "@/modules/legal/domain/legal.errors"
+import { legalFactory } from "@/modules/legal/infrastructure/legal.factory"
 import { buildLegalSeed } from "@/modules/legal/infrastructure/seed/legal-seed.data"
 import { type ContentAuthor } from "@/shared/domain/content-versioning/versioned-content"
 import { toContentAuthor } from "@/shared/infrastructure/auth/content-author"
@@ -25,7 +19,19 @@ import { type PermissionRequest } from "@/shared/infrastructure/auth/permissions
 import { isValidSeedSecret } from "@/shared/infrastructure/auth/seed-secret"
 import { apiHandler } from "@/shared/presentation/http/api-handler"
 import { ResponseFactory } from "@/shared/presentation/http/response-factory"
+import { type RouteContext } from "@/shared/presentation/http/route-context"
 import { type NextRequest } from "next/server"
+
+export type SlugContext = RouteContext<{ slug: string }>
+export type PromotionContext = RouteContext<{ promotionId: string }>
+export type SlugRevisionContext = RouteContext<{
+  slug: string
+  revisionId: string
+}>
+export type PromotionRevisionContext = RouteContext<{
+  promotionId: string
+  revisionId: string
+}>
 
 /**
  * Todas las rutas del CMS Legal exigen sesión + permiso.

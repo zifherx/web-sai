@@ -5,7 +5,7 @@ import { GetAllMarcasUseCase } from "@/modules/marca/application/use-cases/get-a
 import { GetMarcaByIdUseCase } from "@/modules/marca/application/use-cases/get-marca-by-id.use-case"
 import { GetMarcaBySlugUseCase } from "@/modules/marca/application/use-cases/get-marca-by-slug.use-case"
 import { UpdateMarcaUseCase } from "@/modules/marca/application/use-cases/update-marca.use-case"
-import { MarcaModel } from "@/modules/marca/infrastructure/mongoose/marca-model.schema"
+import { MarcaModel } from "@/modules/marca/infrastructure/mongoose/marca.schema"
 import { MongooseMarcaRepository } from "@/modules/marca/infrastructure/mongoose/mongoose-marca.repository"
 
 export function marcaFactory() {

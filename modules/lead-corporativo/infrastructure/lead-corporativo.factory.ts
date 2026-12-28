@@ -1,6 +1,6 @@
-import { CreateLeadCorporativoUseCase } from "@/modules/lead-corporativo/application/use-case/create-leadcorporativo.use-case"
-import { GetAllLeadsCorporativosUseCase } from "@/modules/lead-corporativo/application/use-case/get-all-leadscorporativos.use-case"
-import { GetLeadCorporativoByIdUseCase } from "@/modules/lead-corporativo/application/use-case/get-leadcorporativo-by-id.use-case"
+import { CreateLeadCorporativoUseCase } from "@/modules/lead-corporativo/application/use-cases/create-leadcorporativo.use-case"
+import { GetAllLeadsCorporativosUseCase } from "@/modules/lead-corporativo/application/use-cases/get-all-leadscorporativos.use-case"
+import { GetLeadCorporativoByIdUseCase } from "@/modules/lead-corporativo/application/use-cases/get-leadcorporativo-by-id.use-case"
 import { LeadCorporativoModel } from "@/modules/lead-corporativo/infrastructure/mongoose/lead-corporativo.schema"
 import { MongooseLeadCorporativoRepository } from "@/modules/lead-corporativo/infrastructure/mongoose/mongoose-lead-corporativo.repository"
 

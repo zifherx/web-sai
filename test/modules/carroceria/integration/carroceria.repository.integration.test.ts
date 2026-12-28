@@ -2,19 +2,6 @@ import { CarroceriaModel } from "@/modules/carroceria/infrastructure/mongoose/ca
 import { MongooseCarroceriaRepository } from "@/modules/carroceria/infrastructure/mongoose/mongoose-carroceria.repository"
 import { beforeEach, describe, expect, it } from "vitest"
 
-/**
- * Tests de integración para MongooseCarroceriaRepository.
- *
- * Usan MongoMemoryServer real (configurado en mongo.global-setup.ts).
- * Cada test parte de una colección limpia (limpiada en mongo.setup.ts afterEach).
- *
- * Qué verificamos aquí que los unit tests no pueden:
- * - El mapping real Document ↔ Entity (tipos de Mongoose vs tipos de dominio)
- * - Que { new: true } en findByIdAndUpdate realmente retorna el doc actualizado
- * - Que el índice unique en `slug` funciona en MongoDB
- * - Que lean() y toObject() producen la estructura que esperamos
- */
-
 describe("MongooseCarroceriaRepository", () => {
   let repository: MongooseCarroceriaRepository
 
@@ -208,7 +195,7 @@ describe("MongooseCarroceriaRepository", () => {
 
       // Verifica que new:true funciona — retorna DESPUÉS del cambio
       expect(updated).not.toBeNull()
-      expect(updated!.name).toBe("Sedán")
+      expect(updated!.name).toBe("Sedán Premium")
       expect(updated!.id).toBe(created.id)
     })
 
@@ -229,7 +216,7 @@ describe("MongooseCarroceriaRepository", () => {
 
       const updated = await repository.update(created.id, { isActive: false })
 
-      expect(updated!.isActive).toBe(true)
+      expect(updated!.isActive).toBe(false)
       expect(updated!.name).toBe("Sedán") // sin cambios
       expect(updated!.slug).toBe("sedan") // sin cambios
     })

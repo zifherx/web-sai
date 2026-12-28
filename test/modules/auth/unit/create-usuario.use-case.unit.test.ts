@@ -1,8 +1,8 @@
 import { type IAuthPort } from "@/modules/auth/application/ports/auth.port"
-import { type IUserRepository } from "@/modules/auth/application/ports/user-repository.port"
 import { CreateUsuarioUseCase } from "@/modules/auth/application/use-cases/create-usuario.use-case"
-import { UsuarioYaExisteError } from "@/modules/auth/domain/auth-errors"
+import { UsuarioYaExisteError } from "@/modules/auth/domain/auth.errors"
 import { Usuario } from "@/modules/auth/domain/usuario.entity"
+import { type IUserRepository } from "@/modules/auth/domain/usuario.repository"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const SEDE_ID = "65a1b2c3d4e5f6a7b8c9d0e1"
@@ -10,8 +10,7 @@ const SEDE_ID = "65a1b2c3d4e5f6a7b8c9d0e1"
 function makeRepo(): IUserRepository {
   return {
     findById: vi.fn(
-      async (id: string) =>
-        new Usuario(id, "a@sai.pe", "Ana", "sede", SEDE_ID)
+      async (id: string) => new Usuario(id, "a@sai.pe", "Ana", "sede", SEDE_ID)
     ),
     findByEmail: vi.fn(async () => null),
     findAll: vi.fn(async () => []),

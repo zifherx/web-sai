@@ -22,7 +22,6 @@ const PROMO_SECTION_IDS = {
 } as const
 
 const PROMO_SUBSECTION_IDS = {
-  quickService: "promo-quick-service",
   ahorroONunca: "promo-ahorro-nunca",
   vehiculos: "catalogo-vehicular-legal",
 } as const
@@ -135,14 +134,9 @@ export function buildLegalSeed(): LegalSeedInput {
         "campana-lubricacion",
         PROMO_SECTION_IDS.lubricacion
       ),
-      promotionFromSubsection(
-        "quick-service-2026",
-        PROMO_SUBSECTION_IDS.quickService,
-        {
-          validFrom: limaStartOfDay("2026-09-21"),
-          validTo: limaEndOfDay("2026-10-31"),
-        }
-      ),
+      // Quick Service 2026 (21-sep al 31-oct) se retiró de LEGAL_PROMOCIONES
+      // (está comentado en constants/legal.constants.ts). Si se reactiva, volver
+      // a agregarlo aquí con promotionFromSubsection("quick-service-2026", …).
       promotionFromSubsection(
         "ahorro-o-nunca-2025",
         PROMO_SUBSECTION_IDS.ahorroONunca,

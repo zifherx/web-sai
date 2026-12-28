@@ -1,0 +1,37 @@
+# Version updates semanales contra develop (las alertas de seguridad de
+# Dependabot analizan solo la rama por defecto del repo).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: America/Lima
+    open-pull-requests-limit: 5
+    groups:
+      minor-y-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "chore(deps)"
+    # Las etiquetas deben existir en el repo (Issues → Labels); si no existen,
+    # Dependabot las omite y deja un aviso en el PR.
+    labels:
+      - "dependencies"
+      - "automated"
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(ci)"
+    labels:
+      - "dependencies"
+      - "automated"

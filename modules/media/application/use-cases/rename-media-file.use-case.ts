@@ -1,11 +1,11 @@
 import {
   type MediaFileResponseDto,
   type RenameMediaFileDto,
-} from "@/modules/media/application/dtos/media.dto"
-import { MediaFileMapper } from "@/modules/media/application/ports/media-file.mapper"
-import { MediaFileNotFoundError } from "@/modules/media/domain/errors/media-domain.error"
-import { type IStorageService } from "@/modules/media/domain/repositories/IStorageService"
-import { type IMediaRepository } from "@/modules/media/domain/repositories/media,repository"
+} from "@/modules/media/application/dto/media.dto"
+import { MediaFileMapper } from "@/modules/media/application/media.mapper"
+import { MediaFileNotFoundError } from "@/modules/media/domain/media.errors"
+import { type IMediaRepository } from "@/modules/media/domain/media.repository"
+import { type IStorageService } from "@/modules/media/domain/storage.port"
 
 export class RenameMediaFileUseCase {
   constructor(

@@ -14,10 +14,6 @@ const TEST_FILES = [
   "vitest*.config.ts",
 ]
 
-/**
- * Fronteras de la arquitectura hexagonal (las hace cumplir ESLint, no la
- * disciplina). Cada entrada: archivos afectados → imports prohibidos.
- */
 const relativeImports = {
   group: ["./*", "../*"],
   message: "Usa el alias @/ (convención del proyecto: sin imports relativos).",
@@ -54,7 +50,6 @@ const outerLayersFromDomain = {
     "@/modules/*/infrastructure/*",
     "@/modules/*/presentation/*",
     "@/modules/*/application/*",
-    "@/modules/*/factories/*",
     "@/shared/infrastructure/*",
     "@/shared/presentation/*",
     "@/shared/application/*",
@@ -66,12 +61,16 @@ const outerLayersFromApplication = {
   group: [
     "@/modules/*/infrastructure/*",
     "@/modules/*/presentation/*",
-    "@/modules/*/factories/*",
     "@/shared/infrastructure/*",
     "@/shared/presentation/*",
   ],
   message:
     "La aplicación no conoce infraestructura ni presentación (usa puertos).",
+}
+const frontendTypes = {
+  group: ["@/types", "@/types/*"],
+  message:
+    "@/types es del frontend. Dominio y aplicación definen sus tipos (los de la API se derivan de los DTO).",
 }
 const modulesFromShared = {
   group: ["@/modules/*"],
@@ -94,29 +93,32 @@ const architectureRules = [
   restrict(
     "module-domain",
     ["modules/*/domain/**"],
-    [frameworks, outerLayersFromDomain]
+    [frameworks, outerLayersFromDomain, frontendTypes]
   ),
   restrict(
     "module-application",
     ["modules/*/application/**"],
-    [persistenceFrameworks, outerLayersFromApplication]
+    [persistenceFrameworks, outerLayersFromApplication, frontendTypes]
   ),
   restrict(
     "shared-domain",
     ["shared/domain/**"],
-    [frameworks, outerLayersFromDomain, modulesFromShared]
+    [frameworks, outerLayersFromDomain, frontendTypes, modulesFromShared]
   ),
   restrict(
     "shared-application",
     ["shared/application/**"],
-    [persistenceFrameworks, outerLayersFromApplication, modulesFromShared]
+    [
+      persistenceFrameworks,
+      outerLayersFromApplication,
+      frontendTypes,
+      modulesFromShared,
+    ]
   ),
   restrict(
     "shared-outer",
     ["shared/infrastructure/**", "shared/presentation/**"],
-    [modulesFromShared],
-    // Deuda conocida: la config de better-auth vive en modules/auth.
-    ["shared/infrastructure/auth/resolve-sesion.ts"]
+    [modulesFromShared]
   ),
   restrict(
     "rest",
@@ -130,11 +132,45 @@ const architectureRules = [
       "types/**",
       "modules/*/infrastructure/**",
       "modules/*/presentation/**",
-      "modules/*/factories/**",
-      "modules/*/helpers/**",
     ],
     []
   ),
+  {
+    name: "arch/lib-frontend",
+    files: ["lib/**"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "mongoose",
+                "mongodb",
+                "next/server",
+                "server-only",
+                "@upstash/*",
+                "better-auth",
+                "better-auth/adapters/*",
+                "better-auth/next-js",
+                "@/shared/infrastructure/connection",
+                "@/shared/infrastructure/auth/better-auth.config",
+                "@/shared/infrastructure/auth/resolve-*",
+                "@/shared/infrastructure/auth/get-usuario-sesion",
+                "@/shared/presentation/*",
+                "@/modules/*/infrastructure/*",
+                "@/modules/*/presentation/*",
+                "@/modules/*/application/use-cases/*",
+              ],
+              allowTypeImports: true,
+              message:
+                "lib/ es frontend: no importa backend (solo `import type`). Mueve la lógica a modules/ o shared/.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]
 
 export default defineConfig([

@@ -1,8 +1,8 @@
 import { ClienteModel } from "@/modules/cliente/infrastructure/mongoose/cliente.schema"
 import { MongooseClienteRepository } from "@/modules/cliente/infrastructure/mongoose/mongoose-cliente.repository"
-import { CreateCotizacionUseCase } from "@/modules/cotizacion/application/use-case/create-cotizacion.use-case"
-import { GetAllCotizacionesUseCase } from "@/modules/cotizacion/application/use-case/get-all-cotizaciones.use-case"
-import { GetCotizacionByIdUseCase } from "@/modules/cotizacion/application/use-case/get-cotizacion-by-id.use-case"
+import { CreateCotizacionUseCase } from "@/modules/cotizacion/application/use-cases/create-cotizacion.use-case"
+import { GetAllCotizacionesUseCase } from "@/modules/cotizacion/application/use-cases/get-all-cotizaciones.use-case"
+import { GetCotizacionByIdUseCase } from "@/modules/cotizacion/application/use-cases/get-cotizacion-by-id.use-case"
 import { CotizacionModel } from "@/modules/cotizacion/infrastructure/mongoose/cotizacion.schema"
 import { MongooseCotizacionRepository } from "@/modules/cotizacion/infrastructure/mongoose/mongoose-cotizacion.repository"
 

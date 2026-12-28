@@ -1,7 +1,7 @@
 import { type LegalPromotionDTO } from "@/modules/legal/application/dto/legal.dto"
-import { LegalMapper } from "@/modules/legal/application/ports/legal.mapper"
-import { LegalPromotionNotFoundError } from "@/modules/legal/domain/errors/legal.error"
-import { type ILegalPromotionRepository } from "@/modules/legal/domain/repositories/legal-promotion.repository"
+import { LegalMapper } from "@/modules/legal/application/legal.mapper"
+import { LegalPromotionNotFoundError } from "@/modules/legal/domain/legal.errors"
+import { type ILegalPromotionRepository } from "@/modules/legal/domain/legal-promotion.repository"
 import { type Clock, systemClock } from "@/shared/domain/ports/clock.port"
 
 export class GetLegalPromotionUseCase {

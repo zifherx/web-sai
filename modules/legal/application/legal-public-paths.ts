@@ -1,9 +1,16 @@
 import {
   LEGAL_SLUGS,
   type LegalSlug,
-} from "@/modules/legal/domain/entities/legal-page"
+} from "@/modules/legal/domain/legal-page.entity"
 
-export const legalPagePath = (slug: LegalSlug): string => `/legal/${slug}`
+const LEGAL_PAGE_PATHS: Record<LegalSlug, string> = {
+  accesibilidad: "/legal/accesibilidad",
+  copyright: "/legal/copyright",
+  promociones: "/legal/promociones",
+  terminos: "/legal/terminos-condiciones",
+}
+
+export const legalPagePath = (slug: LegalSlug): string => LEGAL_PAGE_PATHS[slug]
 
 export const LEGAL_PROMOTIONS_PATH = legalPagePath("promociones")
 

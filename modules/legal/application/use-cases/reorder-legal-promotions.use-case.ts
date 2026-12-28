@@ -3,9 +3,9 @@ import {
   type ReorderLegalPromotionsDTO,
 } from "@/modules/legal/application/dto/legal.dto"
 import { LEGAL_PROMOTIONS_PATH } from "@/modules/legal/application/legal-public-paths"
-import { LegalMapper } from "@/modules/legal/application/ports/legal.mapper"
-import { InvalidPromotionOrderError } from "@/modules/legal/domain/errors/legal.error"
-import { type ILegalPromotionRepository } from "@/modules/legal/domain/repositories/legal-promotion.repository"
+import { LegalMapper } from "@/modules/legal/application/legal.mapper"
+import { InvalidPromotionOrderError } from "@/modules/legal/domain/legal.errors"
+import { type ILegalPromotionRepository } from "@/modules/legal/domain/legal-promotion.repository"
 import { type Clock, systemClock } from "@/shared/domain/ports/clock.port"
 import { type IContentCache } from "@/shared/domain/ports/content-cache.port"
 

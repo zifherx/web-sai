@@ -1,7 +1,7 @@
-import { type PromotionContext } from "@/modules/legal/helpers/legal.helper"
 import {
   deleteLegalPromotionHandler,
   getLegalPromotionHandler,
+  type PromotionContext,
 } from "@/modules/legal/presentation/legal.controller"
 import { type NextRequest } from "next/server"
 

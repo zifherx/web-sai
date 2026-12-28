@@ -1,3 +1,8 @@
+import {
+  IdParamSchema,
+  objectId,
+  optionalObjectId,
+} from "@/shared/application/validation/object-id.schema"
 import { z } from "zod"
 
 export const CreateCotizacionSchema = z.object({
@@ -11,8 +16,8 @@ export const CreateCotizacionSchema = z.object({
   aceptaPromociones: z.boolean().default(false),
 
   // Datos de la cotización
-  vehiculoId: z.string().length(24, "ID de vehículo inválido"),
-  sedeId: z.string().length(24, "ID de sede inválido"),
+  vehiculoId: objectId("ID de vehículo inválido"),
+  sedeId: objectId("ID de sede inválido"),
   ciudad: z.string().min(1, "La ciudad es requerida"),
   intencionCompra: z.string().min(1, "La intención de compra es requerida"),
 
@@ -24,14 +29,12 @@ export const CreateCotizacionSchema = z.object({
   urlCampana: z.string().optional(),
 })
 
-export const CotizacionIdSchema = z.object({
-  id: z.string().length(24, "ID de MongoDB inválido"),
-})
+export const CotizacionIdSchema = IdParamSchema
 
 export const CotizacionFiltersSchema = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
-  sedeId: z.string().optional(),
+  sedeId: optionalObjectId("ID de sede inválido"),
   intencionCompra: z.string().optional(),
   utmSource: z.string().optional(),
   utmCampaign: z.string().optional(),

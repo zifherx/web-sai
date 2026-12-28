@@ -1,3 +1,7 @@
+import {
+  IdParamSchema,
+  optionalObjectId,
+} from "@/shared/application/validation/object-id.schema"
 import z from "zod"
 
 export const CreateLeadCorporativoSchema = z.object({
@@ -18,12 +22,10 @@ export const CreateLeadCorporativoSchema = z.object({
   sector: z.string().optional().default(""),
 })
 
-export const LeadCorporativoIdSchema = z.object({
-  id: z.string().length(24, "ID de MongoDB inválido"),
-})
+export const LeadCorporativoIdSchema = IdParamSchema
 
 export const LeadCorporativoFiltersSchema = z.object({
-  marcaId: z.string().optional(),
+  marcaId: optionalObjectId("ID de marca inválido"),
   ciudad: z.string().optional(),
   sector: z.string().optional(),
 })

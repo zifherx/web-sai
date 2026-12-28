@@ -1,11 +1,11 @@
 import {
   LegalPromotionEntity,
   type PromotionSettings,
-} from "@/modules/legal/domain/entities/legal-promotion"
+} from "@/modules/legal/domain/legal-promotion.entity"
 import {
   type ICreateLegalPromotionData,
   type ILegalPromotionRepository,
-} from "@/modules/legal/domain/repositories/legal-promotion.repository"
+} from "@/modules/legal/domain/legal-promotion.repository"
 import {
   type LegalPromotionFields,
   type LegalPromotionLean,
