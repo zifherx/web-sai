@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { BitacoraEntity } from "@/modules/bitacora/domain/bitacora.entity"
 import {
   type BitacoraFilters,
@@ -6,6 +5,7 @@ import {
   type ICreateBitacoraData,
 } from "@/modules/bitacora/domain/bitacora.repository"
 import { type BitacoraDocument } from "@/modules/bitacora/infrastructure/mongoose/bitacora.schema"
+import { refId } from "@/shared/infrastructure/mongoose/populated"
 import { type Model } from "mongoose"
 
 export class MongooseBitacoraRepository implements IBitacoraRepository {
@@ -13,7 +13,7 @@ export class MongooseBitacoraRepository implements IBitacoraRepository {
 
   private toEntity(doc: BitacoraDocument): BitacoraEntity {
     return new BitacoraEntity(
-      (doc._id as any).toString(),
+      refId(doc._id),
       doc.request,
       doc.response,
       doc.method,

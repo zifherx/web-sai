@@ -1,6 +1,6 @@
 {
   "name": "web-sai",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "private": true,
   "scripts": {
@@ -25,17 +25,23 @@
     "test:coverage": "vitest run --project unit --coverage",
     "test:coverage:integration": "vitest run --project integration --coverage",
     "test:coverage:all": "vitest run --coverage",
-    "snapshot": "git archive --format=zip --output=../web-sai.zip HEAD",
-    "check": "pnpm typecheck && pnpm lint && pnpm test"
+    "snapshot": "git archive --format=zip --output=/web-sai.zip HEAD",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "prepare": "husky || true",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:install": "playwright install --with-deps chromium",
+    "release:next": "node scripts/release/next-version.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "5.2.2",
     "@tanstack/react-query": "5.102.8",
     "@tanstack/react-table": "9.1.2",
-    "@tiptap/core": "3.31.3",
-    "@tiptap/extension-table": "3.31.3",
-    "@tiptap/pm": "3.31.3",
-    "@tiptap/starter-kit": "3.31.3",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/react": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
     "@uploadthing/react": "7.3.3",
     "@upstash/ratelimit": "2.0.8",
     "@upstash/redis": "1.38.0",
@@ -72,6 +78,9 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@playwright/test": "1.66.1",
     "@react-email/ui": "6.11.20",
     "@tailwindcss/postcss": "4",
     "@tanstack/eslint-plugin-query": "5.100.5",
@@ -85,6 +94,8 @@
     "eslint": "10.17.0",
     "eslint-config-next": "16.4.6",
     "globals": "17.13.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
     "mongodb-memory-server": "11.2.0",
     "postcss": "8.5.23",
     "prettier": "3.8.1",
@@ -93,6 +104,9 @@
     "typescript": "5.9.3",
     "typescript-eslint": "8.72.0",
     "vitest": "4.1.12"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "packageManager": "pnpm@10.33.0"
 }

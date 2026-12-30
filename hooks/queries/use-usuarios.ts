@@ -1,5 +1,5 @@
 import { usuarioKeys } from "@/hooks/query-keys"
-import { usuariosService } from "@/services/usuarios.service"
+import { rolesService, usuariosService } from "@/services/usuarios.service"
 import { useQuery } from "@tanstack/react-query"
 
 export function useUsuarios() {
@@ -7,5 +7,14 @@ export function useUsuarios() {
     queryKey: usuarioKeys.all(),
     queryFn: usuariosService.getAll,
     staleTime: 1000 * 60,
+  })
+}
+
+export function useRoles(enabled = true) {
+  return useQuery({
+    queryKey: usuarioKeys.roles(),
+    queryFn: rolesService.getAll,
+    staleTime: 1000 * 60,
+    enabled,
   })
 }

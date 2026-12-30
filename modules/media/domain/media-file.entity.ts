@@ -77,6 +77,16 @@ export class MediaFile {
     })
   }
 
+  unassign(): MediaFile {
+    return new MediaFile({
+      ...this.toProps(),
+      entityType: "unassigned",
+      entityId: "",
+      fieldName: "",
+      updatedAt: new Date(),
+    })
+  }
+
   rename(newFileName: string): MediaFile {
     return new MediaFile({
       ...this.toProps(),

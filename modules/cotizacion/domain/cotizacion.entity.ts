@@ -41,6 +41,7 @@ export class CotizacionEntity {
     public readonly utmMedium?: string,
     public readonly utmCampaign?: string,
     public readonly utmTerm?: string,
+    public readonly utmContent?: string,
     public readonly urlCampana?: string,
 
     // Populated — solo presentes en lecturas, opcionales en creación

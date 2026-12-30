@@ -1,4 +1,5 @@
 import { IdParamSchema } from "@/shared/application/validation/object-id.schema"
+import { partialUpdate } from "@/shared/application/validation/partial-update"
 import { z } from "zod"
 
 export const CreateCarroceriaSchema = z.object({
@@ -11,7 +12,7 @@ export const CreateCarroceriaSchema = z.object({
   isActive: z.boolean().default(true),
 })
 
-export const UpdateCarroceriaSchema = CreateCarroceriaSchema.partial()
+export const UpdateCarroceriaSchema = partialUpdate(CreateCarroceriaSchema)
 
 export const CarroceriaIdSchema = IdParamSchema
 

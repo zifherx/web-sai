@@ -1,8 +1,5 @@
 import { TIPO_CAMBIO } from "@/constants"
-import {
-  precioFormateadoPEN,
-  precioFormateadoUSD,
-} from "@/lib/global.functions"
+import { precioFormateadoPEN, precioFormateadoUSD } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { type CATALOGO_VEHICULO_CARD_PROPS } from "@/types"
 import { ChevronRight } from "lucide-react"

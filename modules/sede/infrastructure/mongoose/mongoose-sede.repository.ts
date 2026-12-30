@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { parseMarca } from "@/lib/global.functions"
-import { SedeEntity } from "@/modules/sede/domain/sede.entity"
+import { type MarcaRef, SedeEntity } from "@/modules/sede/domain/sede.entity"
 import {
   type ICreateSedeData,
   type ISedeRepository,
@@ -8,6 +6,12 @@ import {
   type SedeFilters,
 } from "@/modules/sede/domain/sede.repository"
 import { type SedeDocument } from "@/modules/sede/infrastructure/mongoose/sede.schema"
+import { containsInsensitive } from "@/shared/infrastructure/mongoose/escape-regex"
+import {
+  isPopulated,
+  refId,
+  type RefValue,
+} from "@/shared/infrastructure/mongoose/populated"
 import { type Model, Types } from "mongoose"
 
 const POPULATE_MARCAS_TALLER = {
@@ -18,6 +22,21 @@ const POPULATE_MARCAS_TALLER = {
 const POPULATE_MARCAS_VENTAS = {
   path: "marcasDisponiblesVentas",
   select: "name slug imageUrl",
+}
+
+type MarcaPopulada = { name?: string; slug?: string; imageUrl?: string }
+
+/** Marca de la sede: populada (con datos) o solo su id. */
+function toMarcaRef(item: RefValue<MarcaPopulada>): MarcaRef {
+  if (!isPopulated<MarcaPopulada>(item)) {
+    return { id: refId(item), name: "", slug: "", imageUrl: "" }
+  }
+  return {
+    id: item._id.toString(),
+    name: item.name ?? "",
+    slug: item.slug ?? "",
+    imageUrl: item.imageUrl ?? "",
+  }
 }
 
 function idsToObjectIds(ids: string[]): Types.ObjectId[] {
@@ -31,7 +50,7 @@ export class MongooseSedeRepository implements ISedeRepository {
 
   private toEntity(doc: SedeDocument): SedeEntity {
     return new SedeEntity(
-      (doc._id as any).toString(),
+      refId(doc._id),
       doc.name,
       doc.slug,
       doc.idTiendaNovaly,
@@ -50,8 +69,8 @@ export class MongooseSedeRepository implements ISedeRepository {
         scheduleExtended: "",
       },
       doc.linkHowArrived,
-      (doc.marcasDisponiblesVentas ?? []).map(parseMarca),
-      (doc.marcasDisponiblesTaller ?? []).map(parseMarca),
+      (doc.marcasDisponiblesVentas ?? []).map(toMarcaRef),
+      (doc.marcasDisponiblesTaller ?? []).map(toMarcaRef),
       {
         latitud: doc.coordenadasMapa?.latitud ?? "",
         longitud: doc.coordenadasMapa?.longitud ?? "",
@@ -72,7 +91,7 @@ export class MongooseSedeRepository implements ISedeRepository {
 
     if (filters.isActive !== undefined) query.isActive = filters.isActive
     if (filters.isTaller !== undefined) query.isTaller = filters.isTaller
-    if (filters.ciudad) query.ciudad = new RegExp(filters.ciudad, "i")
+    if (filters.ciudad) query.ciudad = containsInsensitive(filters.ciudad)
     if (filters.marcaVentaId)
       query.marcasDisponiblesVentas = filters.marcaVentaId
     if (filters.marcaTallerId)
@@ -122,7 +141,7 @@ export class MongooseSedeRepository implements ISedeRepository {
 
   async findByCiudad(ciudad: string): Promise<SedeEntity[]> {
     const docs = await this.model
-      .find({ ciudad: new RegExp(ciudad, "i"), isActive: true })
+      .find({ ciudad: containsInsensitive(ciudad), isActive: true })
       .populate(POPULATE_MARCAS_TALLER)
       .populate(POPULATE_MARCAS_VENTAS)
       .lean()

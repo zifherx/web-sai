@@ -26,7 +26,7 @@ export class SeedSuperAdminUseCase {
 
     await this.userRepository.asignarAcceso(usuarioId, {
       rol: "admin",
-      sedeId: null,
+      sedeIds: [],
     })
 
     return { usuarioId }

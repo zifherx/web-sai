@@ -36,7 +36,9 @@ export class ReclamoEntity {
     public readonly razonSocial?: string,
     public readonly rucEmpresa?: string,
     public readonly createdAt?: Date,
-    public readonly updatedAt?: Date
+    public readonly updatedAt?: Date,
+    /** Sede resuelta desde `sedeCodexHR` (A1). `null` en reclamos antiguos sin migrar. */
+    public readonly sedeId: string | null = null
   ) {}
 
   static generarFecha(): string {

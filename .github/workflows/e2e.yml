@@ -1,0 +1,78 @@
+name: E2E
+
+# Playwright contra cada despliegue de Vercel que termina bien.
+#   · Preview de un PR → sitio público y formularios, sin login.
+#   · DESA (develop)   → lo mismo + login en el CMS, si hay usuario de prueba.
+# Es informativo: no está en los rulesets.
+#
+# Variables (Settings → Secrets and variables → Actions → Variables):
+#   E2E_DESA_ENVIRONMENT  nombre del entorno de DESA en GitHub → Deployments
+#   E2E_DESA_URL          https://www.sai-dev.ziphonex.com
+# Secretos (misma pantalla → Secrets):
+#   VERCEL_AUTOMATION_BYPASS_SECRET, E2E_USER_EMAIL, E2E_USER_PASSWORD
+on:
+  deployment_status:
+  # El botón «Run workflow» aparece cuando este archivo está en la rama por defecto.
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "URL a probar"
+        required: true
+        default: "https://www.sai-dev.ziphonex.com"
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: e2e
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       !startsWith(github.event.deployment_status.environment, 'Production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ENTORNO: ${{ github.event.deployment_status.environment || 'manual' }}
+      ES_DESA: ${{ github.event_name == 'workflow_dispatch' || (vars.E2E_DESA_ENVIRONMENT != '' && github.event.deployment_status.environment == vars.E2E_DESA_ENVIRONMENT) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # En DESA se prueba el dominio propio: el login llama a NEXT_PUBLIC_API_URL,
+      # que apunta a ese dominio y no a la URL única del despliegue.
+      - name: Elegir la URL
+        env:
+          URL_MANUAL: ${{ inputs.url }}
+          URL_DESA: ${{ vars.E2E_DESA_URL }}
+          URL_DEPLOY: ${{ github.event.deployment_status.environment_url }}
+        run: |
+          if [ -n "$URL_MANUAL" ]; then URL="$URL_MANUAL"
+          elif [ "$ES_DESA" = "true" ] && [ -n "$URL_DESA" ]; then URL="$URL_DESA"
+          else URL="$URL_DEPLOY"; fi
+          echo "E2E_BASE_URL=$URL" >> "$GITHUB_ENV"
+          echo "Entorno: $ENTORNO · DESA: $ES_DESA · URL: $URL" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Instalar Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Playwright
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          E2E_USER_EMAIL: ${{ env.ES_DESA == 'true' && secrets.E2E_USER_EMAIL || '' }}
+          E2E_USER_PASSWORD: ${{ env.ES_DESA == 'true' && secrets.E2E_USER_PASSWORD || '' }}
+        run: pnpm e2e
+
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

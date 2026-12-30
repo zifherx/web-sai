@@ -4,10 +4,19 @@ import type {
 } from "@/modules/sede/application/dto/sede.dto"
 import { SedeMapper } from "@/modules/sede/application/sede.mapper"
 import { SedeAlreadyExistsError } from "@/modules/sede/domain/sede.errors"
-import type { ISedeRepository } from "@/modules/sede/domain/sede.repository"
+import {
+  type ISedeRepository,
+  SEDE_PUBLIC_PATHS,
+} from "@/modules/sede/domain/sede.repository"
+import type { IContentCache } from "@/shared/domain/ports/content-cache.port"
+import type { IMediaLink } from "@/shared/domain/ports/media-link.port"
 
 export class CreateSedeUseCase {
-  constructor(private readonly repository: ISedeRepository) {}
+  constructor(
+    private readonly repository: ISedeRepository,
+    private readonly media: IMediaLink,
+    private readonly cache: IContentCache
+  ) {}
 
   async execute(dto: CreateSedeDTO, userId: string): Promise<SedeResponseDTO> {
     const existing = await this.repository.findBySlug(dto.slug)
@@ -35,6 +44,13 @@ export class CreateSedeUseCase {
       isActive: dto.isActive,
       createdBy: userId,
     })
+
+    await this.media.syncField(
+      { entityType: "sede", entityId: created.id, fieldName: "imageUrl" },
+      null,
+      created.imageUrl
+    )
+    this.cache.invalidatePaths(SEDE_PUBLIC_PATHS)
 
     return SedeMapper.toDTO(created)
   }

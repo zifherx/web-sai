@@ -2,6 +2,7 @@ import {
   type LoginInput,
   type LoginOutput,
 } from "@/modules/auth/application/dto/login.dto"
+import { toUsuarioDTO } from "@/modules/auth/application/dto/usuario.dto"
 import { type IAuthPort } from "@/modules/auth/application/ports/auth.port"
 import { CredencialesInvalidasError } from "@/modules/auth/domain/auth.errors"
 import { type IUserRepository } from "@/modules/auth/domain/usuario.repository"
@@ -24,13 +25,7 @@ export class LoginUseCase {
     }
 
     return {
-      usuario: {
-        id: usuario.id,
-        email: usuario.email,
-        nombre: usuario.nombre,
-        rol: usuario.rol,
-        sedeId: usuario.sedeId,
-      },
+      usuario: toUsuarioDTO(usuario),
       token,
     }
   }

@@ -6,52 +6,103 @@ import {
 } from "@/shared/application/validation/object-id.schema"
 import z from "zod"
 
-const HorarioSchema = z.object({
-  scheduleRegular: z.string().min(1, "El horario regular es requerido"),
-  scheduleExtended: z.string().min(1, "El horario extendido es requerido"),
+const horarioFields = {
+  scheduleRegular: z.string().trim(),
+  scheduleExtended: z.string().trim(),
+}
+
+const HorarioVentasSchema = z.object({
+  scheduleRegular: horarioFields.scheduleRegular.min(
+    1,
+    "El horario regular es requerido"
+  ),
+  scheduleExtended: horarioFields.scheduleExtended,
 })
+
+const HorarioTallerSchema = z.object(horarioFields)
 
 const CoordenadasSchema = z.object({
-  latitud: z.string().min(1, "Latitud es requerida"),
-  longitud: z.string().min(1, "Longitud es requerida"),
+  latitud: z.string().trim().min(1, "Latitud es requerida"),
+  longitud: z.string().trim().min(1, "Longitud es requerida"),
 })
 
-export const CreateSedeSchema = z.object({
-  name: z.string().min(1, "El nombre es requerido").trim(),
+/** Booleano de query string: "true"/"false" (z.coerce.boolean convertía "false" en true). */
+const queryBoolean = z
+  .enum(["true", "false"])
+  .transform((value) => value === "true")
+  .optional()
+
+/**
+ * Campos de una sede SIN valores por defecto. Importante para el PATCH: con
+ * `.default()`, `.partial()` los vuelve a inyectar y un `{ isActive: false }`
+ * borraba marcas, isTaller, celular y horario de taller.
+ */
+const sedeFields = {
+  name: z.string().trim().min(1, "El nombre es requerido"),
   slug: z
     .string()
+    .trim()
     .min(1, "El slug es requerido")
     .regex(/^[a-z0-9-]+$/, "Solo minúsculas, números y guiones"),
-  idTiendaNovaly: z.coerce.number().min(0).max(15, "No puede exceder 15"),
-  codexHR: z.string().min(3, "Debe tener al menos 3 caracteres").toLowerCase(),
-  imageUrl: z.string().url("Debe ser una URL válida").or(z.literal("")),
-  ciudad: z.string().min(1, "La ciudad es requerida"),
-  address: z.string().min(1, "La dirección es requerida"),
-  scheduleRegular: z
+  idTiendaNovaly: z.coerce.number().int().min(0).max(15, "No puede exceder 15"),
+  codexHR: z
     .string()
-    .min(1, "El horario regular es requerido")
-    .optional(),
-  scheduleExtended: z
-    .string()
-    .min(1, "El horario extendido es requerido")
-    .optional(),
-  horarioVentas: HorarioSchema,
-  horarioTaller: HorarioSchema,
-  linkHowArrived: z.string().url("Debe ser una URL válida"),
+    .trim()
+    .min(3, "Debe tener al menos 3 caracteres")
+    .toLowerCase(),
+  imageUrl: z.url("Debe ser una URL válida").or(z.literal("")),
+  ciudad: z.string().trim().min(1, "La ciudad es requerida"),
+  address: z.string().trim().min(1, "La dirección es requerida"),
+  scheduleRegular: z.string().trim(),
+  scheduleExtended: z.string().trim(),
+  horarioVentas: HorarioVentasSchema,
+  horarioTaller: HorarioTallerSchema,
+  linkHowArrived: z.url("Debe ser una URL válida"),
   coordenadasMapa: CoordenadasSchema,
-  celularCitas: z.string().default(""),
+  celularCitas: z.string().trim(),
   correoCitas: z.email("Correo de citas inválido"),
-  isTaller: z.boolean().default(false),
-  isActive: z.boolean().default(true),
-  marcasDisponiblesVentas: z
-    .array(objectId("ID de marca inválido"))
-    .default([]),
-  marcasDisponiblesTaller: z
-    .array(objectId("ID de marca inválido"))
-    .default([]),
-})
+  isTaller: z.boolean(),
+  isActive: z.boolean(),
+  marcasDisponiblesVentas: z.array(objectId("ID de marca inválido")),
+  marcasDisponiblesTaller: z.array(objectId("ID de marca inválido")),
+}
 
-export const UpdateSedeSchema = CreateSedeSchema.partial()
+/** Un taller necesita su horario de taller; una sede solo de ventas, no. */
+function horarioTallerRule(
+  data: { isTaller?: boolean; horarioTaller?: { scheduleRegular?: string } },
+  ctx: z.RefinementCtx
+) {
+  if (data.isTaller && !data.horarioTaller?.scheduleRegular?.trim()) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["horarioTaller", "scheduleRegular"],
+      message: "El horario de taller es requerido para un taller",
+    })
+  }
+}
+
+const VACIO = { scheduleRegular: "", scheduleExtended: "" }
+
+export const CreateSedeSchema = z
+  .object({
+    ...sedeFields,
+    imageUrl: sedeFields.imageUrl.default(""),
+    scheduleRegular: sedeFields.scheduleRegular.default(""),
+    scheduleExtended: sedeFields.scheduleExtended.default(""),
+    horarioTaller: sedeFields.horarioTaller.default(VACIO),
+    celularCitas: sedeFields.celularCitas.default(""),
+    isTaller: sedeFields.isTaller.default(false),
+    isActive: sedeFields.isActive.default(true),
+    marcasDisponiblesVentas: sedeFields.marcasDisponiblesVentas.default([]),
+    marcasDisponiblesTaller: sedeFields.marcasDisponiblesTaller.default([]),
+  })
+  .superRefine(horarioTallerRule)
+
+/** PATCH parcial: solo cambia lo que se envía. */
+export const UpdateSedeSchema = z
+  .object(sedeFields)
+  .partial()
+  .superRefine(horarioTallerRule)
 
 export const SedeIdSchema = IdParamSchema
 
@@ -61,8 +112,8 @@ export const SedeSlugSchema = z.object({
 
 export const SedeFiltersSchema = z.object({
   ciudad: z.string().optional(),
-  isActive: z.coerce.boolean().optional(),
-  isTaller: z.coerce.boolean().optional(),
+  isActive: queryBoolean,
+  isTaller: queryBoolean,
   marcaVentaId: optionalObjectId("ID de marca inválido"),
   marcaTallerId: optionalObjectId("ID de marca inválido"),
 })
@@ -106,3 +157,6 @@ export type SedeResponseDTO = {
   createdAt?: string
   updatedAt?: string
 }
+
+/** Lo que envía el CMS al crear o editar (antes de aplicar defaults). */
+export type SedePayloadDTO = z.input<typeof CreateSedeSchema>

@@ -21,6 +21,7 @@ export class ReclamoMapper {
       tipoBien: entity.tipoBien,
       vin: entity.vin,
       placa: entity.placa,
+      sedeId: entity.sedeId,
       sedeCodexHR: entity.sedeCodexHR,
       sedeCompra: entity.sedeCompra,
       sedeDireccion: entity.sedeDireccion,

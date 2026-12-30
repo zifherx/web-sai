@@ -1,5 +1,5 @@
 import { EMPRESA_RAZON_SOCIAL, EMPRESA_RUC } from "@/constants"
-import { arrayBufferToBase64 } from "@/lib/global.functions"
+import { arrayBufferToBase64 } from "@/lib/encoding"
 import { makePDFCorreoReclamo } from "@/lib/makePdf"
 import { reclamoService } from "@/services"
 import {
@@ -34,6 +34,7 @@ export function useCrearReclamo(options?: ICreateReclamoOption) {
           hora: resultado.hora,
 
           // Datos de la sede (vienen del payload original)
+          sedeId: resultado.sedeId,
           sedeCompra: payload.sedeCompra ?? "",
           sedeCodexHR: payload.sedeCodexHR ?? "",
           sedeDireccion: payload.sedeDireccion ?? "",
@@ -68,9 +69,11 @@ export function useCrearReclamo(options?: ICreateReclamoOption) {
         })
 
         pdfBase64 = arrayBufferToBase64(pdfArrayBuffer)
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } catch (pdfErr: any) {
-        console.error("[useCrearReclamo] Error generando PDF:", pdfErr.message)
+      } catch (pdfErr) {
+        console.error(
+          "[useCrearReclamo] Error generando PDF:",
+          pdfErr instanceof Error ? pdfErr.message : pdfErr
+        )
       }
 
       if (pdfBase64) {

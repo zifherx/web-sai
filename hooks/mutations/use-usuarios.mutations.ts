@@ -1,28 +1,90 @@
 import { usuarioKeys } from "@/hooks/query-keys"
+import { getApiErrorMessage, getApiStatus } from "@/lib/http/api-error"
 import { toastError, toastSuccess } from "@/lib/toast-helpers"
-import { usuariosService } from "@/services/usuarios.service"
+import { rolesService, usuariosService } from "@/services/usuarios.service"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-function getErrorMessage(error: unknown): string | undefined {
-  if (error && typeof error === "object" && "response" in error) {
-    const response = (error as { response?: { data?: { message?: string } } })
-      .response
-    return response?.data?.message
-  }
-  return undefined
+/** Usuarios y roles se invalidan juntos: el listado de roles muestra cuántos usuarios tiene cada uno. */
+function useInvalidateUsuarios() {
+  const queryClient = useQueryClient()
+  return () => queryClient.invalidateQueries({ queryKey: usuarioKeys.all() })
 }
 
 export function useCreateUsuario() {
-  const queryClient = useQueryClient()
-
+  const invalidate = useInvalidateUsuarios()
   return useMutation({
     mutationFn: usuariosService.create,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: usuarioKeys.all() })
+      await invalidate()
       toastSuccess.usuario()
     },
     onError: (error) => {
-      toastError.generic(getErrorMessage(error) ?? "No se pudo crear el usuaio")
+      toastError.generic(
+        getApiErrorMessage(error) ?? "No se pudo crear el usuario"
+      )
+    },
+  })
+}
+
+export function useUpdateUsuario() {
+  const invalidate = useInvalidateUsuarios()
+  return useMutation({
+    mutationFn: usuariosService.update,
+    onSuccess: async () => {
+      await invalidate()
+      toastSuccess.generic("Usuario actualizado")
+    },
+    onError: (error) => {
+      toastError.generic(
+        getApiErrorMessage(error) ?? "No se pudo actualizar el usuario"
+      )
+    },
+  })
+}
+
+export function useCreateRol() {
+  const invalidate = useInvalidateUsuarios()
+  return useMutation({
+    mutationFn: rolesService.create,
+    onSuccess: async () => {
+      await invalidate()
+      toastSuccess.generic("Rol creado")
+    },
+    onError: (error) => {
+      toastError.generic(getApiErrorMessage(error) ?? "No se pudo crear el rol")
+    },
+  })
+}
+
+export function useUpdateRol() {
+  const invalidate = useInvalidateUsuarios()
+  return useMutation({
+    mutationFn: rolesService.update,
+    onSuccess: async () => {
+      await invalidate()
+      toastSuccess.generic("Permisos guardados")
+    },
+    onError: async (error) => {
+      if (getApiStatus(error) === 409) await invalidate()
+      toastError.generic(
+        getApiErrorMessage(error) ?? "No se pudo guardar el rol"
+      )
+    },
+  })
+}
+
+export function useDeleteRol() {
+  const invalidate = useInvalidateUsuarios()
+  return useMutation({
+    mutationFn: rolesService.remove,
+    onSuccess: async () => {
+      await invalidate()
+      toastSuccess.generic("Rol eliminado")
+    },
+    onError: (error) => {
+      toastError.generic(
+        getApiErrorMessage(error) ?? "No se pudo eliminar el rol"
+      )
     },
   })
 }

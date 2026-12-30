@@ -1,79 +1,97 @@
-import { type IAuthPort } from "@/modules/auth/application/ports/auth.port"
 import { CreateUsuarioUseCase } from "@/modules/auth/application/use-cases/create-usuario.use-case"
-import { UsuarioYaExisteError } from "@/modules/auth/domain/auth.errors"
-import { Usuario } from "@/modules/auth/domain/usuario.entity"
-import { type IUserRepository } from "@/modules/auth/domain/usuario.repository"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import {
+  RolNoEncontradoError,
+  SedeRequeridaError,
+  UsuarioYaExisteError,
+} from "@/modules/auth/domain/auth.errors"
+import { createAuthFakes } from "@/test/modules/auth/unit/auth-fakes"
+import { describe, expect, it } from "vitest"
 
-const SEDE_ID = "65a1b2c3d4e5f6a7b8c9d0e1"
-
-function makeRepo(): IUserRepository {
-  return {
-    findById: vi.fn(
-      async (id: string) => new Usuario(id, "a@sai.pe", "Ana", "sede", SEDE_ID)
-    ),
-    findByEmail: vi.fn(async () => null),
-    findAll: vi.fn(async () => []),
-    existeAlgunUsuario: vi.fn(async () => true),
-    asignarAcceso: vi.fn(async () => undefined),
-  }
+const SEDE = "65a1b2c3d4e5f6a7b8c9d0e1"
+const input = {
+  email: "nuevo@sai.pe",
+  password: "clave-segura",
+  nombre: "Nuevo",
 }
 
-function makeAuth(): IAuthPort {
+function setup() {
+  const f = createAuthFakes()
   return {
-    signIn: vi.fn(),
-    signUp: vi.fn(async () => ({ usuarioId: "u1", token: null })),
-    signOut: vi.fn(),
-    getSesion: vi.fn(),
+    ...f,
+    useCase: new CreateUsuarioUseCase(
+      f.authPort,
+      f.userRepository,
+      f.rolRepository
+    ),
   }
 }
 
 describe("CreateUsuarioUseCase", () => {
-  let repo: IUserRepository
-  let authPort: IAuthPort
-
-  beforeEach(() => {
-    repo = makeRepo()
-    authPort = makeAuth()
-  })
-
-  it("crea la cuenta sin sedeId y asigna rol + sede por el repositorio", async () => {
-    const useCase = new CreateUsuarioUseCase(authPort, repo)
+  it("crea un usuario por sede con varias sedes", async () => {
+    const { useCase } = setup()
     const { usuario } = await useCase.execute({
-      email: "a@sai.pe",
-      password: "clave-segura",
-      nombre: "Ana",
+      ...input,
       rol: "sede",
-      sedeId: SEDE_ID,
+      sedeIds: [SEDE, "65a1b2c3d4e5f6a7b8c9d0e2"],
     })
-
-    expect(authPort.signUp).toHaveBeenCalledWith({
-      email: "a@sai.pe",
-      password: "clave-segura",
-      name: "Ana",
-    })
-    expect(repo.asignarAcceso).toHaveBeenCalledWith("u1", {
-      rol: "sede",
-      sedeId: SEDE_ID,
-    })
-    expect(usuario).toMatchObject({ id: "u1", rol: "sede", sedeId: SEDE_ID })
+    expect(usuario.rol).toBe("sede")
+    expect(usuario.sedeIds).toHaveLength(2)
   })
 
-  it("falla si el correo ya existe, sin crear la cuenta", async () => {
-    vi.mocked(repo.findByEmail).mockResolvedValueOnce(
-      new Usuario("u0", "a@sai.pe", "Ana", "editor", null)
-    )
-    const useCase = new CreateUsuarioUseCase(authPort, repo)
+  it("un rol global descarta las sedes enviadas", async () => {
+    const { useCase } = setup()
+    const { usuario } = await useCase.execute({
+      ...input,
+      rol: "editor",
+      sedeIds: [SEDE],
+    })
+    expect(usuario.sedeIds).toEqual([])
+  })
 
+  it("rol por sede sin sedes → 422 antes de crear la cuenta", async () => {
+    const { useCase, authPort } = setup()
+    await expect(
+      useCase.execute({ ...input, rol: "sede", sedeIds: [] })
+    ).rejects.toBeInstanceOf(SedeRequeridaError)
+    expect(authPort.signUp).not.toHaveBeenCalled()
+  })
+
+  it("rol inexistente → 404", async () => {
+    const { useCase } = setup()
+    await expect(
+      useCase.execute({ ...input, rol: "fantasma", sedeIds: [] })
+    ).rejects.toBeInstanceOf(RolNoEncontradoError)
+  })
+
+  it("acepta roles creados desde el CMS", async () => {
+    const { useCase, rolRepository } = setup()
+    await rolRepository.create({
+      key: "jefe-taller",
+      name: "Jefe de taller",
+      description: "",
+      permissions: { cita: ["read"] },
+      system: false,
+      sedeScoped: true,
+      createdBy: "admin",
+    })
+    const { usuario } = await useCase.execute({
+      ...input,
+      rol: "jefe-taller",
+      sedeIds: [SEDE],
+    })
+    expect(usuario.rol).toBe("jefe-taller")
+  })
+
+  it("correo repetido → 409", async () => {
+    const { useCase, addUsuario } = setup()
+    addUsuario("u-existente", "editor")
     await expect(
       useCase.execute({
-        email: "a@sai.pe",
-        password: "clave-segura",
-        nombre: "Ana",
+        ...input,
+        email: "u-existente@sai.pe",
         rol: "editor",
-        sedeId: null,
+        sedeIds: [],
       })
     ).rejects.toBeInstanceOf(UsuarioYaExisteError)
-    expect(authPort.signUp).not.toHaveBeenCalled()
   })
 })

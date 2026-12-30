@@ -1,41 +1,85 @@
-import { sedeKeys } from "@/hooks/query-keys"
+import { mediaKeys, sedeKeys } from "@/hooks/query-keys"
+import { getApiErrorMessage } from "@/lib/http/api-error"
+import { toastError, toastSuccess } from "@/lib/toast-helpers"
 import { sedeService } from "@/services/sede.service"
-import { type SedeType } from "@/types/api.types"
+import { type SedePayload } from "@/types/api.types"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-export function useCreateSede() {
+/** Al cambiar una sede también cambia qué imagen está "en uso" en la biblioteca. */
+function useInvalidateSedes() {
   const qc = useQueryClient()
+  return async () => {
+    await qc.invalidateQueries({ queryKey: sedeKeys.all() })
+    await qc.invalidateQueries({ queryKey: mediaKeys.all() })
+  }
+}
+
+export function useCreateSede() {
+  const invalidate = useInvalidateSedes()
   return useMutation({
-    mutationFn: (
-      payload: Omit<SedeType, "id" | "createdAt" | "updatedAt" | "createdBy">
-    ) => sedeService.create(payload),
-    onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: sedeKeys.all() })
+    mutationFn: (payload: SedePayload) => sedeService.create(payload),
+    onSuccess: async (sede) => {
+      await invalidate()
+      toastSuccess.generic("Sede creada", sede.name)
+    },
+    onError: (error) => {
+      toastError.generic(
+        getApiErrorMessage(error) ?? "No se pudo crear la sede"
+      )
     },
   })
 }
 
 export function useUpdateSede() {
   const qc = useQueryClient()
+  const invalidate = useInvalidateSedes()
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<SedeType> }) =>
+    mutationFn: ({ id, data }: { id: string; data: Partial<SedePayload> }) =>
       sedeService.update(id, data),
     onSuccess: async (updated) => {
-      await qc.invalidateQueries({ queryKey: sedeKeys.list() })
-      await qc.invalidateQueries({ queryKey: sedeKeys.talleres() })
-      // Actualiza el detalle en caché sin esperar el refetch
       qc.setQueryData(sedeKeys.detail(updated.id), updated)
+      await invalidate()
+      toastSuccess.generic("Sede actualizada", updated.name)
+    },
+    onError: (error) => {
+      toastError.generic(
+        getApiErrorMessage(error) ?? "No se pudo actualizar la sede"
+      )
+    },
+  })
+}
+
+/** Activar/desactivar: PATCH solo con `isActive` (ya no resetea otros campos). */
+export function useToggleActiveSede() {
+  const invalidate = useInvalidateSedes()
+  return useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      sedeService.update(id, { isActive }),
+    onSuccess: async (updated) => {
+      await invalidate()
+      toastSuccess.generic(
+        updated.isActive ? "Sede activada" : "Sede desactivada",
+        updated.name
+      )
+    },
+    onError: (error) => {
+      toastError.generic(
+        getApiErrorMessage(error) ?? "No se pudo cambiar el estado"
+      )
     },
   })
 }
 
 export function useDeleteSede() {
   const qc = useQueryClient()
+  const invalidate = useInvalidateSedes()
   return useMutation({
     mutationFn: (id: string) => sedeService.remove(id),
     onSuccess: async (_, id) => {
-      await qc.invalidateQueries({ queryKey: sedeKeys.all() })
       qc.removeQueries({ queryKey: sedeKeys.detail(id) })
+      await invalidate()
+      toastSuccess.generic("Sede eliminada")
     },
+    // El 409 (sede con citas, reclamos o usuarios) lo muestra el diálogo.
   })
 }

@@ -1,6 +1,6 @@
-import { LogoFooter } from "@/components/modules/(footer)/Logo-Footer"
-import { MenuDesktop } from "@/components/modules/(navbar)/Menu-Desktop"
-import { MenuMobile } from "@/components/modules/(navbar)/Menu-Mobile"
+import { LogoFooter } from "@/components/layout/footer/Logo-Footer"
+import { MenuDesktop } from "@/components/layout/navbar/Menu-Desktop"
+import { MenuMobile } from "@/components/layout/navbar/Menu-Mobile"
 import Link from "next/link"
 
 export function Navbar() {

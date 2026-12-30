@@ -40,3 +40,13 @@ export class MediaDeleteFailedError extends MediaDomainError {
     this.name = "MediaDeleteFailedError"
   }
 }
+
+export class MediaFileInUseError extends MediaDomainError {
+  constructor(fileName: string, entityType: string) {
+    super(
+      `"${fileName}" está en uso (${entityType}). Reemplázala en ese registro antes de eliminarla`,
+      409
+    )
+    this.name = "MediaFileInUseError"
+  }
+}

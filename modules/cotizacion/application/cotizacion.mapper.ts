@@ -14,6 +14,7 @@ export class CotizacionMapper {
       utmMedium: entity.utmMedium || undefined,
       utmCampaign: entity.utmCampaign || undefined,
       utmTerm: entity.utmTerm || undefined,
+      utmContent: entity.utmContent || undefined,
       urlCampana: entity.urlCampana || undefined,
       cliente: entity.cliente,
       vehiculo: entity.vehiculo,

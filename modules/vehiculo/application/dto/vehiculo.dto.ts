@@ -3,6 +3,7 @@ import {
   objectId,
   optionalObjectId,
 } from "@/shared/application/validation/object-id.schema"
+import { partialUpdate } from "@/shared/application/validation/partial-update"
 import { z } from "zod"
 
 const ColorSchema = z.object({
@@ -49,7 +50,7 @@ export const CreateVehiculoSchema = z.object({
   galeria: z.array(GaleriaItemSchema),
 })
 
-export const UpdateVehiculoSchema = CreateVehiculoSchema.partial()
+export const UpdateVehiculoSchema = partialUpdate(CreateVehiculoSchema)
 
 export const VehiculoIdSchema = IdParamSchema
 

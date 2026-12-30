@@ -24,4 +24,6 @@ export interface IAuthPort {
   signUp(input: SignUpInput): Promise<SignUpResult>
   signOut(headers: Headers): Promise<void>
   getSesion(headers: Headers): Promise<AuthSession | null>
+  /** Cierra todas las sesiones del usuario (al cambiar su rol o sus sedes). */
+  revocarSesiones(usuarioId: string): Promise<void>
 }

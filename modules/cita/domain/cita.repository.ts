@@ -1,7 +1,7 @@
 import { type CitaEntity } from "@/modules/cita/domain/cita.entity"
 
 export interface CitaFilters {
-  sedeId?: string
+  sedeIds?: string[]
   tipoServicio?: string
   from?: string
   to?: string

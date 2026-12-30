@@ -7,10 +7,12 @@ import { GetLegalPageUseCase } from "@/modules/legal/application/use-cases/get-l
 import { GetLegalPromotionRevisionUseCase } from "@/modules/legal/application/use-cases/get-legal-promotion-revision.use-case"
 import { GetLegalPromotionUseCase } from "@/modules/legal/application/use-cases/get-legal-promotion.use-case"
 import { GetPublicLegalPageUseCase } from "@/modules/legal/application/use-cases/get-public-legal-page.use-case"
+import { GetPublicLegalPromotionUseCase } from "@/modules/legal/application/use-cases/get-public-legal-promotion.use-case"
 import { ListLegalPageRevisionsUseCase } from "@/modules/legal/application/use-cases/list-legal-page-revisions.use-case"
 import { ListLegalPagesUseCase } from "@/modules/legal/application/use-cases/list-legal-pages.use-case"
 import { ListLegalPromotionRevisionsUseCase } from "@/modules/legal/application/use-cases/list-legal-promotion-revisions.use-case"
 import { ListLegalPromotionsUseCase } from "@/modules/legal/application/use-cases/list-legal-promotions.use-case"
+import { ListPublicLegalPromotionSlugsUseCase } from "@/modules/legal/application/use-cases/list-public-legal-promotion-slugs.use-case"
 import { PublishLegalPageUseCase } from "@/modules/legal/application/use-cases/publish-legal-page.use-case"
 import { PublishLegalPromotionUseCase } from "@/modules/legal/application/use-cases/publish-legal-promotion.use-case"
 import { ReorderLegalPromotionsUseCase } from "@/modules/legal/application/use-cases/reorder-legal-promotions.use-case"
@@ -53,6 +55,10 @@ export function legalFactory() {
       pages,
       promotions,
       vehicleNotes
+    ),
+    getPublicPromotion: new GetPublicLegalPromotionUseCase(promotions),
+    listPublicPromotionSlugs: new ListPublicLegalPromotionSlugsUseCase(
+      promotions
     ),
 
     // ── Páginas (CMS) ─────────────────────────────────────────────────────────

@@ -6,7 +6,10 @@ import { GetMediaFilesByEntityUseCase } from "@/modules/media/application/use-ca
 import { ListMediaFilesUseCase } from "@/modules/media/application/use-cases/list-media-files.use-case"
 import { RegisterUploadedFileUseCase } from "@/modules/media/application/use-cases/register-uploaded-file.use-case"
 import { RenameMediaFileUseCase } from "@/modules/media/application/use-cases/rename-media-file.use-case"
+import { SyncMediaLibraryUseCase } from "@/modules/media/application/use-cases/sync-media-library.use-case"
+import { MongooseMediaUsageScanner } from "@/modules/media/infrastructure/mongoose/mongoose-media-usage.scanner"
 import { MongooseMediaRepository } from "@/modules/media/infrastructure/mongoose/mongoose-media.repository"
+import { UploadThingCatalogService } from "@/modules/media/infrastructure/uploadthing/uploadthing-catalog.service"
 import { UploadThingStorageService } from "@/modules/media/infrastructure/uploadthing/uploadthing-storage.service"
 
 export function mediaFactory() {
@@ -22,5 +25,10 @@ export function mediaFactory() {
     deleteMany: new DeleteManyMediaFilesUseCase(repository, storageService),
     create: new RegisterUploadedFileUseCase(repository),
     rename: new RenameMediaFileUseCase(repository, storageService),
+    sync: new SyncMediaLibraryUseCase(
+      repository,
+      new UploadThingCatalogService(),
+      new MongooseMediaUsageScanner()
+    ),
   }
 }

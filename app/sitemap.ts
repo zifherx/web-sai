@@ -1,4 +1,5 @@
 import { IS_PRODUCTION, SITE_URL } from "@/lib/seo/site"
+import { legalQueries } from "@/modules/legal/presentation/legal.queries"
 import { marcaQueries } from "@/modules/marca/presentation/marca.queries"
 import { vehiculoQueries } from "@/modules/vehiculo/presentation/vehiculo.queries"
 import type { MetadataRoute } from "next"
@@ -16,6 +17,7 @@ const STATIC_ROUTES = [
   "/nosotros/empresa",
   "/nosotros/ubicanos",
   "/legal/promociones",
+  // Campañas con fallback en constantes (hasta completar la migración L4)
   "/legal/promociones/sorteo-geely-monjaro",
   "/legal/promociones/sorteo-navidad-en-marcha",
   "/legal/terminos-condiciones",
@@ -35,7 +37,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return []
   })
 
-  return [...staticEntries, ...catalogoEntries]
+  // Campañas con página propia publicadas en el CMS (incluye las vencidas).
+  const promocionEntries: MetadataRoute.Sitemap = (
+    await legalQueries.listPromotionSlugs()
+  ).map((slug) => ({ url: `${SITE_URL}/legal/promociones/${slug}` }))
+
+  const staticUrls = new Set(staticEntries.map((e) => e.url))
+  return [
+    ...staticEntries,
+    ...promocionEntries.filter((e) => !staticUrls.has(e.url)),
+    ...catalogoEntries,
+  ]
 }
 
 async function getCatalogoEntries(): Promise<MetadataRoute.Sitemap> {

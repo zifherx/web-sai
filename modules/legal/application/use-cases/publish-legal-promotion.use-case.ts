@@ -2,10 +2,10 @@ import {
   type LegalPromotionDTO,
   type PublishDTO,
 } from "@/modules/legal/application/dto/legal.dto"
-import { LEGAL_PROMOTIONS_PATH } from "@/modules/legal/application/legal-public-paths"
+import { promotionPublicPaths } from "@/modules/legal/application/legal-public-paths"
 import { LegalMapper } from "@/modules/legal/application/legal.mapper"
-import { LegalPromotionNotFoundError } from "@/modules/legal/domain/legal.errors"
 import { type ILegalPromotionRepository } from "@/modules/legal/domain/legal-promotion.repository"
+import { LegalPromotionNotFoundError } from "@/modules/legal/domain/legal.errors"
 import { ContentRevision } from "@/shared/domain/content-versioning/content-revision"
 import { VersionConflictError } from "@/shared/domain/content-versioning/content-versioning.error"
 import { type ContentAuthor } from "@/shared/domain/content-versioning/versioned-content"
@@ -56,7 +56,7 @@ export class PublishLegalPromotionUseCase {
       return updated
     })
 
-    this.cache.invalidatePaths([LEGAL_PROMOTIONS_PATH])
+    this.cache.invalidatePaths(promotionPublicPaths(saved.slug))
     return LegalMapper.toPromotionDTO(saved, now)
   }
 }

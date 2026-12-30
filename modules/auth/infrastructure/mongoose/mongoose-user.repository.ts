@@ -29,12 +29,44 @@ export class MongooseUserRepository implements IUserRepository {
 
   async asignarAcceso(
     usuarioId: string,
-    { rol, sedeId }: AccesoUsuario
+    { rol, sedeIds }: AccesoUsuario
   ): Promise<void> {
-    await UserModel.findByIdAndUpdate(
-      usuarioId,
-      { rol, sedeId },
-      { returnDocument: "after" }
+    await UserModel.updateOne(
+      { _id: usuarioId },
+      { $set: { rol, sedeIds }, $unset: { sedeId: "" } },
+      { strict: false }
     )
+  }
+
+  async actualizarNombre(usuarioId: string, nombre: string): Promise<void> {
+    await UserModel.updateOne({ _id: usuarioId }, { $set: { name: nombre } })
+  }
+
+  async countByRol(rol: string): Promise<number> {
+    return UserModel.countDocuments({ rol })
+  }
+
+  async countByRoles(): Promise<Record<string, number>> {
+    const rows = await UserModel.aggregate<{ _id: string; total: number }>([
+      { $group: { _id: "$rol", total: { $sum: 1 } } },
+    ])
+    return Object.fromEntries(rows.map((r) => [r._id, r.total]))
+  }
+
+  async migrarSedeIdASedeIds(): Promise<number> {
+    const users = UserModel.collection
+    const conSede = await users.updateMany(
+      { sedeId: { $type: "string", $ne: "" } },
+      [{ $set: { sedeIds: ["$sedeId"] } }, { $unset: "sedeId" }]
+    )
+    await users.updateMany({ sedeId: { $exists: true } }, [
+      { $set: { sedeIds: { $ifNull: ["$sedeIds", []] } } },
+      { $unset: "sedeId" },
+    ])
+    await users.updateMany(
+      { sedeIds: { $exists: false } },
+      { $set: { sedeIds: [] } }
+    )
+    return conSede.modifiedCount
   }
 }

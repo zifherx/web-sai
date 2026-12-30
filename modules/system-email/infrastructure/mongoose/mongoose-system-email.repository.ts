@@ -1,10 +1,10 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { SystemEmailEntity } from "@/modules/system-email/domain/system-email.entity"
 import {
   type ICreateSystemEmailData,
   type ISystemEmailRepository,
 } from "@/modules/system-email/domain/system-email.repository"
 import { type SystemEmailDocument } from "@/modules/system-email/infrastructure/mongoose/system-email.schema"
+import { refId } from "@/shared/infrastructure/mongoose/populated"
 import { type Model } from "mongoose"
 
 export class MongooseSystemEmailRepository implements ISystemEmailRepository {
@@ -12,7 +12,7 @@ export class MongooseSystemEmailRepository implements ISystemEmailRepository {
 
   private toEntity(doc: SystemEmailDocument): SystemEmailEntity {
     return new SystemEmailEntity(
-      (doc._id as any).toString(),
+      refId(doc._id),
       doc.area,
       doc.email,
       doc.isActive,

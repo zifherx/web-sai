@@ -4,15 +4,26 @@ import {
 } from "@/modules/reclamo/application/dto/reclamo.dto"
 import { ReclamoMapper } from "@/modules/reclamo/application/reclamo.mapper"
 import { ReclamoEntity } from "@/modules/reclamo/domain/reclamo.entity"
-import { type IReclamoRepository } from "@/modules/reclamo/domain/reclamo.repository"
+import {
+  type IReclamoRepository,
+  type ISedeLookupPort,
+} from "@/modules/reclamo/domain/reclamo.repository"
 
 export class CreateReclamoUseCase {
-  constructor(private readonly repository: IReclamoRepository) {}
+  constructor(
+    private readonly repository: IReclamoRepository,
+    private readonly sedes: ISedeLookupPort
+  ) {}
 
   async execute(dto: CreateReclamoDTO): Promise<ReclamoResponseDTO> {
     const fecha = ReclamoEntity.generarFecha()
     const hora = ReclamoEntity.generarHora()
-    const correlativo = await this.resolverCorrelativo()
+    const [correlativo, sedeId] = await Promise.all([
+      this.resolverCorrelativo(),
+      // La sede se resuelve en el servidor: el formulario público no la envía
+      // y no conviene confiar en un id que venga del cliente.
+      this.sedes.findSedeIdByCodexHR(dto.sedeCodexHR, dto.sedeCompra),
+    ])
     const numeroReclamo = ReclamoEntity.generarNumeroReclamo(
       dto.sedeCodexHR,
       fecha,
@@ -37,6 +48,7 @@ export class CreateReclamoUseCase {
       vin: dto.vin ?? "",
       placa: dto.placa ?? "",
       sedeCodexHR: dto.sedeCodexHR.toUpperCase(),
+      sedeId,
       sedeCompra: dto.sedeCompra ?? "",
       sedeDireccion: dto.sedeDireccion ?? "",
       moneda: dto.moneda ?? "pen",

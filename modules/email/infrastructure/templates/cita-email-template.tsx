@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import {
   Body,
   Button,
@@ -50,8 +49,6 @@ const colors = {
   success: "#1AB11A", // Green-500
 }
 
-const LOGO_COLOR_URL =
-  "https://www.automotoresinka.pe/assets/logos/logo-color.png"
 const LOGO_BLANCO_URL =
   "https://www.automotoresinka.pe/assets/logos/logo-blanco.png"
 const HOME_URL = "https://www.automotoresinka.pe"

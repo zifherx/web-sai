@@ -14,4 +14,16 @@ export const legalPagePath = (slug: LegalSlug): string => LEGAL_PAGE_PATHS[slug]
 
 export const LEGAL_PROMOTIONS_PATH = legalPagePath("promociones")
 
+export const SITEMAP_PATH = "/sitemap.xml"
+
 export const ALL_LEGAL_PATHS: readonly string[] = LEGAL_SLUGS.map(legalPagePath)
+
+export const legalPromotionPath = (slug: string): string =>
+  `${LEGAL_PROMOTIONS_PATH}/${slug}`
+
+/** Rutas públicas que cambian cuando cambia una campaña publicada. */
+export const promotionPublicPaths = (slug: string): string[] => [
+  LEGAL_PROMOTIONS_PATH,
+  legalPromotionPath(slug),
+  SITEMAP_PATH,
+]

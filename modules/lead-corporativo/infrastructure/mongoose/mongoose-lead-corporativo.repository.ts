@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { LeadCorporativoEntity } from "@/modules/lead-corporativo/domain/lead-corporativo.entity"
 import {
   type ICreateLeadCorporativoData,
@@ -6,6 +5,8 @@ import {
   type LeadCorporativoFilters,
 } from "@/modules/lead-corporativo/domain/lead-corporativo.repository"
 import { type LeadCorporativoDocument } from "@/modules/lead-corporativo/infrastructure/mongoose/lead-corporativo.schema"
+import { containsInsensitive } from "@/shared/infrastructure/mongoose/escape-regex"
+import { refId } from "@/shared/infrastructure/mongoose/populated"
 import { type Model } from "mongoose"
 
 export class MongooseLeadCorporativoRepository implements ILeadCorporativoRepository {
@@ -13,7 +14,7 @@ export class MongooseLeadCorporativoRepository implements ILeadCorporativoReposi
 
   private toEntity(doc: LeadCorporativoDocument): LeadCorporativoEntity {
     return new LeadCorporativoEntity(
-      (doc._id as any).toString(),
+      refId(doc._id),
       doc.nombres,
       doc.apellidos,
       doc.dni,
@@ -38,8 +39,8 @@ export class MongooseLeadCorporativoRepository implements ILeadCorporativoReposi
     if (!filters) return {}
     const query: Record<string, unknown> = {}
     if (filters.marcaId) query.marcaId = filters.marcaId
-    if (filters.ciudad) query.ciudad = new RegExp(filters.ciudad, "i")
-    if (filters.sector) query.sector = new RegExp(filters.sector, "i")
+    if (filters.ciudad) query.ciudad = containsInsensitive(filters.ciudad)
+    if (filters.sector) query.sector = containsInsensitive(filters.sector)
     return query
   }
 

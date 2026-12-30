@@ -11,6 +11,8 @@ export type MODULE_TYPE =
 export interface AnalyticsEvent {
   name: string
   module: MODULE_TYPE
+  /** ID del registro creado. Meta lo usa para no contar dos veces un evento. */
+  eventId?: string
   payload?: Record<string, string | number | boolean>
 }
 

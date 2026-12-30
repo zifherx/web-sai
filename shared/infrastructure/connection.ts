@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* eslint-disable no-console -- logs operativos de conexión a MongoDB (visibles en los logs de Vercel) */
 import { attachDatabasePool } from "@vercel/functions"
 import mongoose, { connect, type ConnectOptions } from "mongoose"
 
@@ -19,9 +19,12 @@ if (!global.mongoose) {
   global.mongoose = cached
 }
 
+export const IS_BUILD_PHASE =
+  process.env.NEXT_PHASE === "phase-production-build"
+
 const OPTIONS: ConnectOptions = {
   bufferCommands: false,
-  maxPoolSize: 5,
+  maxPoolSize: IS_BUILD_PHASE ? 1 : 5,
   minPoolSize: 0,
   maxIdleTimeMS: 30_000,
   serverSelectionTimeoutMS: 10_000,
@@ -49,7 +52,7 @@ export async function connectDB() {
   if (!cached.promise) {
     cached.promise = connect(MONGODB_URI, OPTIONS).then((mongo) => {
       attachDatabasePool(mongo.connection.getClient())
-      console.log(`✅ MongoDB connected successfully`)
+      if (!IS_BUILD_PHASE) console.log(`✅ MongoDB connected successfully`)
       return mongo
     })
   }
@@ -64,14 +67,22 @@ export async function connectDB() {
   return cached.conn
 }
 
-mongoose.connection.on("connected", () => {
-  console.log("✅ Mongoose connected to MongoDB")
-})
+const globalForListeners = globalThis as typeof globalThis & {
+  _mongooseListeners?: boolean
+}
 
-mongoose.connection.on("error", (err) => {
-  console.error("❌ Mongoose connection error", err)
-})
+if (!globalForListeners._mongooseListeners) {
+  globalForListeners._mongooseListeners = true
 
-mongoose.connection.on("disconnected", () => {
-  console.log("❌ Mongoose disconnected from MongoDB")
-})
+  mongoose.connection.on("connected", () => {
+    console.log(`✅ Mongoose connected to MongoDB (pid ${process.pid})`)
+  })
+
+  mongoose.connection.on("error", (err) => {
+    console.error("❌ Mongoose connection error", err)
+  })
+
+  mongoose.connection.on("disconnected", () => {
+    console.log("❌ Mongoose disconnected from MongoDB")
+  })
+}

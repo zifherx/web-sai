@@ -1,7 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { type CarroceriaEntity } from "@/modules/carroceria/domain/carroceria.entity"
 import { type ICarroceriaRepository } from "@/modules/carroceria/domain/carroceria.repository"
 import { type CarroceriaDocument } from "@/modules/carroceria/infrastructure/mongoose/carroceria.schema"
+import { refId } from "@/shared/infrastructure/mongoose/populated"
 import { type Model } from "mongoose"
 
 export class MongooseCarroceriaRepository implements ICarroceriaRepository {
@@ -9,7 +9,7 @@ export class MongooseCarroceriaRepository implements ICarroceriaRepository {
 
   private toEntity(doc: CarroceriaDocument): CarroceriaEntity {
     return {
-      id: (doc._id as any).toString(),
+      id: refId(doc._id),
       name: doc.name,
       slug: doc.slug,
       isActive: doc.isActive,

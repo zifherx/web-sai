@@ -14,16 +14,17 @@ type IdContext = RouteContext<{ id: string }>
  * GET /api/cita
  *
  * Filtros opcionales: sedeId, tipoServicio, from, to.
+ * Un rol por sede solo ve sus sedes (el filtro `sedeId` no amplía su alcance).
  */
 export function getAllCitasHandler(req: NextRequest) {
   return apiHandler(
     req,
     { access: { cita: ["read"] }, tier: "authenticated" },
-    async () => {
+    async ({ scope }) => {
       const filtersDTO = CitaFiltersSchema.parse(
         Object.fromEntries(req.nextUrl.searchParams)
       )
-      const data = await citaFactory().getAll.execute(filtersDTO)
+      const data = await citaFactory().getAll.execute(filtersDTO, scope)
       return ResponseFactory.success(data, "Citas obtenidas")
     }
   )
@@ -38,9 +39,9 @@ export function getCitaByIdHandler(req: NextRequest, ctx: IdContext) {
   return apiHandler(
     req,
     { access: { cita: ["read"] }, tier: "authenticated" },
-    async () => {
+    async ({ scope }) => {
       const { id } = CitaIdSchema.parse(await ctx.params)
-      const data = await citaFactory().getById.execute(id)
+      const data = await citaFactory().getById.execute(id, scope)
       return ResponseFactory.success(data, "Cita obtenida")
     }
   )

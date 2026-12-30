@@ -3,6 +3,7 @@ import { type ReclamoEntity } from "@/modules/reclamo/domain/reclamo.entity"
 export interface ReclamoFilters {
   tipoSolicitud?: string
   sedeCodexHR?: string
+  sedeIds?: string[]
   fecha?: string
 }
 
@@ -24,6 +25,7 @@ export interface ICreateReclamoData {
   vin: string
   placa: string
   sedeCodexHR: string
+  sedeId: string | null
   sedeCompra: string
   sedeDireccion: string
   moneda: string
@@ -42,4 +44,20 @@ export interface IReclamoRepository {
   findById(id: string): Promise<ReclamoEntity | null>
   findLast(): Promise<ReclamoEntity | null>
   create(data: ICreateReclamoData): Promise<ReclamoEntity>
+  findSinSede(): Promise<
+    {
+      id: string
+      numeroReclamo: string
+      sedeCodexHR: string
+      sedeCompra: string
+    }[]
+  >
+  asignarSede(id: string, sedeId: string): Promise<void>
+}
+
+export interface ISedeLookupPort {
+  findSedeIdByCodexHR(
+    codexHR: string,
+    sedeCompra?: string
+  ): Promise<string | null>
 }

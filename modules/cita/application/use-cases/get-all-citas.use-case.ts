@@ -7,24 +7,26 @@ import {
   type CitaFilters,
   type ICitaRepository,
 } from "@/modules/cita/domain/cita.repository"
+import {
+  resolveSedeFilter,
+  type SedeScope,
+} from "@/shared/domain/authorization/sede-scope"
 
 export class GetAllCitasUseCase {
   constructor(private readonly repository: ICitaRepository) {}
 
-  async execute(filtersDTO?: CitaFiltersDTO): Promise<CitaResponseDTO[]> {
-    const filters = this.toFilters(filtersDTO)
+  async execute(
+    filtersDTO: CitaFiltersDTO = {},
+    scope: SedeScope | null = null
+  ): Promise<CitaResponseDTO[]> {
+    const filters: CitaFilters = {
+      sedeIds: resolveSedeFilter(scope, filtersDTO.sedeId),
+      tipoServicio: filtersDTO.tipoServicio,
+      from: filtersDTO.from,
+      to: filtersDTO.to,
+    }
+    if (filters.sedeIds?.length === 0) return []
     const items = await this.repository.findAll(filters)
     return CitaMapper.toDTOList(items)
-  }
-
-  private toFilters(dto?: CitaFiltersDTO): CitaFilters | undefined {
-    if (!dto || Object.values(dto).every((v) => v === undefined))
-      return undefined
-    return {
-      sedeId: dto.sedeId,
-      tipoServicio: dto.tipoServicio,
-      from: dto.from,
-      to: dto.to,
-    }
   }
 }

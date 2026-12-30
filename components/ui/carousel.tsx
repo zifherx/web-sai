@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable react-hooks/set-state-in-effect -- componente de shadcn/ui: sincroniza el estado con la API de Embla al montar */
 "use client"
 
 import useEmblaCarousel, {

@@ -1,4 +1,7 @@
-import { type PermissionRequest } from "@/shared/infrastructure/auth/permissions"
+import type {
+  PermissionRequest,
+  PermissionSet,
+} from "@/shared/domain/authorization/permission-statement"
 import { type GENERAL_ICON } from "@/types/corporativo.types"
 import { type ReactNode } from "react"
 
@@ -30,7 +33,7 @@ export interface SettingsTab {
 export type SETTINGS_DIALOG_PROPS = {
   open: boolean
   onOpenChange: (open: boolean) => void
-  rol: string
+  permissions: PermissionSet
 }
 
 export type MAINTENANCE_FORM_PROPS = {

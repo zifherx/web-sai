@@ -1,13 +1,15 @@
-import { mediaKeys } from "@/hooks"
-import { mediaService } from "@/services"
+import { mediaKeys } from "@/hooks/query-keys"
+import { mediaService } from "@/services/media.service"
 import { type IMediaFilters } from "@/types"
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
-export function useMediaFiles(filters?: IMediaFilters) {
+export function useMediaFiles(filters?: IMediaFilters, enabled = true) {
   return useQuery({
     queryKey: mediaKeys.list(filters),
     queryFn: () => mediaService.list(filters),
-    staleTime: 1000 * 60,
+    placeholderData: keepPreviousData,
+    staleTime: 1000 * 30,
+    enabled,
   })
 }
 

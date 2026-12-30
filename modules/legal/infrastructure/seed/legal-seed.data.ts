@@ -1,7 +1,9 @@
 import {
   LEGAL_ACCESIBILIDAD,
   LEGAL_COPYRIGHT,
+  LEGAL_PREVENTA_MONJARO,
   LEGAL_PROMOCIONES,
+  LEGAL_SORTEO_NAVIDAD_2026_POSVENTA,
   LEGAL_TERMINOS,
 } from "@/constants"
 import {
@@ -60,6 +62,23 @@ function promotionFromSection(
     slug,
     title: (section.title ?? slug).trim(),
     content: sectionsToRichContent([{ ...section, title: "" }], 3),
+    isActive: true,
+    ...dates,
+  }
+}
+
+/** Campañas que hoy tienen página propia (constante + carpeta en app/). */
+function promotionFromLegalPage(
+  slug: string,
+  page: { heading: string; sections: readonly LegacySection[] },
+  dates: Pick<LegalSeedPromotion, "validFrom" | "validTo">,
+  seo: NonNullable<LegalSeedPromotion["seo"]>
+): LegalSeedPromotion {
+  return {
+    slug,
+    title: page.heading.trim(),
+    content: sectionsToRichContent(page.sections, 3),
+    seo,
     isActive: true,
     ...dates,
   }
@@ -137,6 +156,32 @@ export function buildLegalSeed(): LegalSeedInput {
       // Quick Service 2026 (21-sep al 31-oct) se retiró de LEGAL_PROMOCIONES
       // (está comentado en constants/legal.constants.ts). Si se reactiva, volver
       // a agregarlo aquí con promotionFromSubsection("quick-service-2026", …).
+      promotionFromLegalPage(
+        "sorteo-geely-monjaro",
+        LEGAL_PREVENTA_MONJARO,
+        {
+          validFrom: limaStartOfDay("2026-10-05"),
+          validTo: limaEndOfDay("2026-11-05"),
+        },
+        {
+          title: "Preventa Geely Monjaro EM-i 2027: Bases Legales",
+          description:
+            "Términos, condiciones y vigencia de la campaña Preventa Geely Monjaro EM-i 2027 en Automotores Inka.",
+        }
+      ),
+      promotionFromLegalPage(
+        "sorteo-navidad-en-marcha",
+        LEGAL_SORTEO_NAVIDAD_2026_POSVENTA,
+        {
+          validFrom: limaStartOfDay("2026-12-01"),
+          validTo: limaEndOfDay("2026-12-31"),
+        },
+        {
+          title: "Sorteo Navidad en Marcha: Bases Legales",
+          description:
+            "Términos, condiciones, premios y vigencia del sorteo «Navidad en Marcha» de Posventa de Automotores Inka.",
+        }
+      ),
       promotionFromSubsection(
         "ahorro-o-nunca-2025",
         PROMO_SUBSECTION_IDS.ahorroONunca,

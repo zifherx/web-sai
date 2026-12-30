@@ -1,5 +1,5 @@
-import { NavigationApp } from "@/components/modules/(dashboard)/Navigation-App"
-import { SiderbarApp } from "@/components/modules/(dashboard)/Sidebar-App"
+import { NavigationApp } from "@/app/(routes)/(cms)/_components/Navigation-App"
+import { SiderbarApp } from "@/app/(routes)/(cms)/_components/Sidebar-App"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { requireUsuarioSesion } from "@/shared/infrastructure/auth/get-usuario-sesion"
 import { type ReactNode } from "react"

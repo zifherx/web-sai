@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { siteSettingsKeys } from "@/hooks/query-keys"
 import { siteSettingsService } from "@/services/site-settings.service"
 import { type SiteSettingsType } from "@/types/site-settings.types"
@@ -15,7 +14,7 @@ export function useMaintenanceMode(options?: {
     staleTime: 1000 * 60,
     initialData: options?.initialData,
     enabled: options?.enabled ?? true,
-    retry: (count: any, error: any) =>
+    retry: (count: number, error: unknown) =>
       !(
         isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)
       ) && count < 3,

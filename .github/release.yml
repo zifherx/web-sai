@@ -1,0 +1,12 @@
+changelog:
+  exclude:
+    labels: [skip-changelog]
+  categories:
+    - title: "✨ Nuevas funcionalidades"
+      labels: [feat, enhancement]
+    - title: "🐛 Correcciones"
+      labels: [fix, bug]
+    - title: "🔒 Seguridad y dependencias"
+      labels: [dependencies, security]
+    - title: "Otros cambios"
+      labels: ["*"]

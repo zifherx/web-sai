@@ -16,6 +16,7 @@ export interface CotizacionType {
   utmMedium?: string
   utmCampaign?: string
   utmTerm?: string
+  utmContent?: string
   urlCampana?: string
 }
 

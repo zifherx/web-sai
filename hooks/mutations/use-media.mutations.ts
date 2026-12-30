@@ -1,53 +1,82 @@
-import { mediaKeys } from "@/hooks"
-import { mediaService } from "@/services"
+import { mediaKeys } from "@/hooks/query-keys"
+import { getApiErrorMessage } from "@/lib/http/api-error"
+import { mediaService } from "@/services/media.service"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-export function useAssignMediaFile() {
+function useInvalidateMedia() {
   const queryClient = useQueryClient()
+  return () => queryClient.invalidateQueries({ queryKey: mediaKeys.all() })
+}
+
+export function useAssignMediaFile() {
+  const invalidate = useInvalidateMedia()
   return useMutation({
     mutationFn: mediaService.assign,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: mediaKeys.all() })
-      toast.success(`Imagen asignada correctamente`)
+      await invalidate()
+      toast.success("Imagen asignada correctamente")
     },
     onError: (error) => {
-      toast.error(`No se pudo asignar la imagen`, {
-        description: error instanceof Error ? error.message : undefined,
+      toast.error("No se pudo asignar la imagen", {
+        description: getApiErrorMessage(error),
       })
     },
   })
 }
 
 export function useDeleteMediaFile() {
-  const queryClient = useQueryClient()
+  const invalidate = useInvalidateMedia()
   return useMutation({
     mutationFn: mediaService.remove,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: mediaKeys.all() })
+      await invalidate()
       toast.success("Archivo eliminado")
     },
     onError: (error) => {
       toast.error("No se pudo eliminar el archivo", {
-        description: error instanceof Error ? error.message : undefined,
+        description: getApiErrorMessage(error),
       })
     },
   })
 }
 
 export function useRenameMediaFile() {
-  const queryClient = useQueryClient()
+  const invalidate = useInvalidateMedia()
   return useMutation({
     mutationFn: ({ id, fileName }: { id: string; fileName: string }) =>
       mediaService.rename(id, fileName),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: mediaKeys.all() })
+      await invalidate()
       toast.success("Archivo renombrado")
     },
     onError: (error) => {
       toast.error("No se pudo renombrar el archivo", {
-        description: error instanceof Error ? error.message : undefined,
+        description: getApiErrorMessage(error),
       })
     },
   })
+}
+
+export function useSyncMediaLibrary() {
+  const invalidate = useInvalidateMedia()
+  return useMutation({
+    mutationFn: mediaService.sync,
+    onSuccess: async (result) => {
+      await invalidate()
+      toast.success("Biblioteca sincronizada", {
+        description: `${result.importados} importados · ${result.vinculados} vinculados · ${result.enStorage} en UploadThing`,
+      })
+    },
+    onError: (error) => {
+      toast.error("No se pudo sincronizar con UploadThing", {
+        description: getApiErrorMessage(error),
+      })
+    },
+  })
+}
+
+/** Refresca la biblioteca después de una subida (la registra el servidor). */
+export function useRefreshMediaAfterUpload() {
+  return useInvalidateMedia()
 }

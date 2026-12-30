@@ -4,7 +4,9 @@ import {
   Car,
   FileText,
   GalleryHorizontal,
+  Images,
   LayoutDashboard,
+  Scale,
   Users,
 } from "lucide-react"
 
@@ -41,12 +43,28 @@ export const Sidebar_Menu: NavMenuItem[] = [
     permission: { sede: ["read"] },
   },
   {
+    label: "Media",
+    slug: "media",
+    icon: Images,
+    color: "text-cyan-600",
+    hasSubmenu: false,
+    permission: { media: ["read"] },
+  },
+  {
     label: "Reclamos",
     slug: "reclamos",
     icon: FileText,
     color: "text-rose-600",
     hasSubmenu: false,
     permission: { reclamo: ["read"] },
+  },
+  {
+    label: "Legal",
+    slug: "legal",
+    icon: Scale,
+    color: "text-sky-700",
+    hasSubmenu: false,
+    permission: { legalPage: ["read"] },
   },
   {
     label: "Usuarios",

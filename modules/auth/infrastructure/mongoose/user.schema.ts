@@ -1,16 +1,13 @@
-import {
-  ROL_USUARIO_DEFAULT,
-  ROLES_USUARIO,
-  type RolUsuario,
-} from "@/shared/domain/rol-usuario"
-import { type Document, model, models, Schema } from "mongoose"
+import { model, type Model, models, Schema } from "mongoose"
 
-export interface UserDocument extends Document {
+export interface UserDocument {
   name: string
   email: string
   emailVerified: boolean
-  rol: RolUsuario
-  sedeId: string | null
+  rol: string
+  sedeIds: string[]
+  createdAt: Date
+  updatedAt: Date
 }
 
 const UserSchema = new Schema<UserDocument>(
@@ -18,12 +15,8 @@ const UserSchema = new Schema<UserDocument>(
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     emailVerified: { type: Boolean, default: false },
-    rol: {
-      type: String,
-      enum: [...ROLES_USUARIO],
-      default: ROL_USUARIO_DEFAULT,
-    },
-    sedeId: { type: String, default: null },
+    rol: { type: String, default: "sede", index: true },
+    sedeIds: { type: [String], default: [] },
   },
   {
     versionKey: false,
@@ -34,5 +27,6 @@ const UserSchema = new Schema<UserDocument>(
   }
 )
 
-export const UserModel =
-  models.Usuario ?? model<UserDocument>("Usuario", UserSchema)
+export const UserModel: Model<UserDocument> =
+  (models.Usuario as Model<UserDocument> | undefined) ??
+  model<UserDocument>("Usuario", UserSchema)

@@ -41,8 +41,19 @@ export class LegalPromotionEntity {
     }
   }
 
+  /** Listado de /legal/promociones: solo campañas vigentes. */
   isVisibleAt(now: Date): boolean {
     return this.validityStatusAt(now) === "active"
+  }
+
+  /**
+   * Página propia /legal/promociones/<slug>: las bases siguen consultables
+   * después de la vigencia (reclamos, Indecopi). No se muestran las campañas
+   * apagadas, programadas ni sin publicar.
+   */
+  isPubliclyAccessibleAt(now: Date): boolean {
+    const status = this.validityStatusAt(now)
+    return status === "active" || status === "expired"
   }
 
   validityStatusAt(now: Date): PromotionValidityStatus {

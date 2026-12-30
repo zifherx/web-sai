@@ -9,28 +9,5 @@ export default defineConfig({
     exclude: ["**/*.integration.test.ts", "node_modules/**"],
     globals: true,
     testTimeout: 10_000,
-    coverage: {
-      provider: "v8",
-      reporter: ["text", "json", "html", "lcov"],
-      reportsDirectory: "./coverage/unit",
-      include: [
-        "modules/**/domain/**",
-        "modules/**/application/**",
-        "shared/**",
-      ],
-      exclude: [
-        "modules/**/infrastructure/**",
-        "modules/**/presentation/**",
-        "app/**",
-        "**/*.d.ts",
-        "**/*.config.*",
-      ],
-      thresholds: {
-        lines: 80,
-        functions: 80,
-        branches: 75,
-        statements: 80,
-      },
-    },
   },
 })

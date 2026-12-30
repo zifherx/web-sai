@@ -1,7 +1,11 @@
-import { createUsuarioSchema } from "@/modules/auth/application/dto/create-usuario.dto"
+import {
+  createUsuarioSchema,
+  updateUsuarioSchema,
+} from "@/modules/auth/application/dto/create-usuario.dto"
 import { describe, expect, it } from "vitest"
 
-const SEDE_ID = "65a1b2c3d4e5f6a7b8c9d0e1"
+const SEDE_A = "65a1b2c3d4e5f6a7b8c9d0e1"
+const SEDE_B = "65a1b2c3d4e5f6a7b8c9d0e2"
 const base = {
   email: "persona@sai.pe",
   password: "clave-segura",
@@ -9,57 +13,52 @@ const base = {
 }
 
 describe("createUsuarioSchema", () => {
-  it.each(["admin", "editor", "editorLegal"] as const)(
-    "acepta el rol %s sin sede",
-    (rol) => {
-      const result = createUsuarioSchema.parse({ ...base, rol })
-      expect(result.rol).toBe(rol)
-      expect(result.sedeId).toBeNull()
+  it("acepta cualquier clave de rol válida (los roles son dinámicos)", () => {
+    for (const rol of ["admin", "editorLegal", "jefe-taller"]) {
+      expect(createUsuarioSchema.safeParse({ ...base, rol }).success).toBe(true)
     }
-  )
+  })
 
-  it("acepta editorLegal (antes la UI no lo permitía)", () => {
+  it("rechaza claves de rol mal formadas", () => {
+    for (const rol of ["", "A", "Admin", "1rol", "rol con espacios"]) {
+      expect(createUsuarioSchema.safeParse({ ...base, rol }).success).toBe(
+        false
+      )
+    }
+  })
+
+  it("sedeIds es opcional, se deduplica y valida ObjectId", () => {
+    expect(createUsuarioSchema.parse({ ...base, rol: "sede" }).sedeIds).toEqual(
+      []
+    )
     expect(
-      createUsuarioSchema.safeParse({ ...base, rol: "editorLegal" }).success
-    ).toBe(true)
-  })
-
-  it("exige sedeId para el rol sede", () => {
-    const result = createUsuarioSchema.safeParse({ ...base, rol: "sede" })
-    expect(result.success).toBe(false)
-    expect(result.error?.issues[0]?.path).toEqual(["sedeId"])
-  })
-
-  it("acepta el rol sede con un ObjectId válido", () => {
-    const result = createUsuarioSchema.parse({
-      ...base,
-      rol: "sede",
-      sedeId: SEDE_ID,
-    })
-    expect(result.sedeId).toBe(SEDE_ID)
-  })
-
-  it("rechaza un sedeId que no es ObjectId", () => {
-    const result = createUsuarioSchema.safeParse({
-      ...base,
-      rol: "sede",
-      sedeId: "zzzzzzzzzzzzzzzzzzzzzzzz",
-    })
-    expect(result.success).toBe(false)
-  })
-
-  it("descarta sedeId si el rol no es sede", () => {
-    const result = createUsuarioSchema.parse({
-      ...base,
-      rol: "editor",
-      sedeId: SEDE_ID,
-    })
-    expect(result.sedeId).toBeNull()
-  })
-
-  it("rechaza roles fuera de la matriz", () => {
+      createUsuarioSchema.parse({
+        ...base,
+        rol: "sede",
+        sedeIds: [SEDE_A, SEDE_B, SEDE_A],
+      }).sedeIds
+    ).toEqual([SEDE_A, SEDE_B])
     expect(
-      createUsuarioSchema.safeParse({ ...base, rol: "superadmin" }).success
+      createUsuarioSchema.safeParse({ ...base, rol: "sede", sedeIds: ["x"] })
+        .success
     ).toBe(false)
+  })
+
+  it("exige contraseña de 8 caracteres", () => {
+    expect(
+      createUsuarioSchema.safeParse({
+        ...base,
+        rol: "editor",
+        password: "corta",
+      }).success
+    ).toBe(false)
+  })
+})
+
+describe("updateUsuarioSchema", () => {
+  it("el nombre es opcional", () => {
+    expect(
+      updateUsuarioSchema.safeParse({ rol: "sede", sedeIds: [SEDE_A] }).success
+    ).toBe(true)
   })
 })

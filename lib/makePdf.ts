@@ -1,7 +1,4 @@
-import {
-  precioFormateadoPEN,
-  precioFormateadoUSD,
-} from "@/lib/global.functions"
+import { precioFormateadoPEN, precioFormateadoUSD } from "@/lib/format"
 import { type ReclamoResponseDTO } from "@/modules/reclamo/application/dto/reclamo.dto"
 import { jsPDF } from "jspdf"
 

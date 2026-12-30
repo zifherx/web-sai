@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CitaEntity } from "@/modules/cita/domain/cita.entity"
 import {
   type CitaFilters,
@@ -6,7 +5,12 @@ import {
   type ICreateCitaData,
 } from "@/modules/cita/domain/cita.repository"
 import { type CitaDocument } from "@/modules/cita/infrastructure/mongoose/cita.schema"
-import { type Model } from "mongoose"
+import {
+  isPopulated,
+  refId,
+  type RefValue,
+} from "@/shared/infrastructure/mongoose/populated"
+import { type Model, type QueryFilter, type Types } from "mongoose"
 
 const POPULATE_OPTIONS = [
   {
@@ -27,39 +31,61 @@ const POPULATE_OPTIONS = [
   },
 ]
 
+interface ClienteRef {
+  name: string
+  tipoDocumento: string
+  numeroDocumento: string
+  celular: string
+  email: string
+}
+interface ImagenRef {
+  name: string
+  slug: string
+  imageUrl: string
+}
+interface SedeRef {
+  name: string
+  ciudad: string
+  codexHR: string
+  address: string
+  celularCitas?: string
+}
+
+type CitaLean = Omit<
+  CitaDocument,
+  "clienteId" | "marcaId" | "modeloId" | "sedeId" | "_id"
+> & {
+  _id: Types.ObjectId | string
+  clienteId: RefValue<ClienteRef>
+  marcaId: RefValue<ImagenRef>
+  modeloId: RefValue<ImagenRef>
+  sedeId: RefValue<SedeRef>
+}
+
 export class MongooseCitaRepository implements ICitaRepository {
   constructor(private readonly model: Model<CitaDocument>) {}
 
-  private toEntity(doc: CitaDocument): CitaEntity {
-    const cliente = doc.clienteId as any
-    const marca = doc.marcaId as any
-    const modelo = doc.modeloId as any
-    const concesionario = doc.sedeId as any
-
-    const isPopulated = (v: any): boolean =>
-      v != null && typeof v === "object" && "_id" in v
+  private toEntity(doc: CitaLean): CitaEntity {
+    const { clienteId: cliente, marcaId: marca, modeloId: modelo } = doc
+    const concesionario = doc.sedeId
 
     return new CitaEntity(
-      (doc._id as any).toString(),
-      isPopulated(cliente)
-        ? cliente._id.toString()
-        : (cliente?.toString() ?? ""),
+      doc._id.toString(),
+      refId(cliente),
       doc.placa,
       doc.kilometraje,
-      isPopulated(marca) ? marca._id.toString() : (marca?.toString() ?? ""),
-      isPopulated(modelo) ? modelo._id.toString() : (modelo?.toString() ?? ""),
+      refId(marca),
+      refId(modelo),
       doc.marcaFlat,
       doc.modeloFlat,
-      isPopulated(concesionario)
-        ? concesionario._id.toString()
-        : (concesionario?.toString() ?? ""),
+      refId(concesionario),
       doc.ciudadSede,
       doc.tipoServicio,
       doc.comentario,
       doc.whatsappMessage,
       doc.whatsappContact,
       // Campos populados opcionales
-      isPopulated(cliente)
+      isPopulated<ClienteRef>(cliente)
         ? {
             id: cliente._id.toString(),
             name: cliente.name,
@@ -69,7 +95,7 @@ export class MongooseCitaRepository implements ICitaRepository {
             email: cliente.email,
           }
         : undefined,
-      isPopulated(marca)
+      isPopulated<ImagenRef>(marca)
         ? {
             id: marca._id.toString(),
             name: marca.name,
@@ -77,7 +103,7 @@ export class MongooseCitaRepository implements ICitaRepository {
             imageUrl: marca.imageUrl,
           }
         : undefined,
-      isPopulated(modelo)
+      isPopulated<ImagenRef>(modelo)
         ? {
             id: modelo._id.toString(),
             name: modelo.name,
@@ -85,7 +111,7 @@ export class MongooseCitaRepository implements ICitaRepository {
             imageUrl: modelo.imageUrl,
           }
         : undefined,
-      isPopulated(concesionario)
+      isPopulated<SedeRef>(concesionario)
         ? {
             id: concesionario._id.toString(),
             name: concesionario.name,
@@ -100,10 +126,10 @@ export class MongooseCitaRepository implements ICitaRepository {
     )
   }
 
-  private buildQuery(filters?: CitaFilters): Record<string, unknown> {
+  private buildQuery(filters?: CitaFilters): QueryFilter<CitaDocument> {
     if (!filters) return {}
-    const query: Record<string, unknown> = {}
-    if (filters.sedeId) query.sedeId = filters.sedeId
+    const query: QueryFilter<CitaDocument> = {}
+    if (filters.sedeIds) query.sedeId = { $in: filters.sedeIds }
     if (filters.tipoServicio) query.tipoServicio = filters.tipoServicio
     if (filters.from && filters.to) {
       query.createdAt = {
@@ -121,13 +147,16 @@ export class MongooseCitaRepository implements ICitaRepository {
       .find(this.buildQuery(filters))
       .sort({ createdAt: -1 })
       .populate(POPULATE_OPTIONS)
-      .lean()
-    return (docs as CitaDocument[]).map((d) => this.toEntity(d))
+      .lean<CitaLean[]>()
+    return docs.map((d) => this.toEntity(d))
   }
 
   async findById(id: string): Promise<CitaEntity | null> {
-    const doc = await this.model.findById(id).populate(POPULATE_OPTIONS).lean()
-    return doc ? this.toEntity(doc as CitaDocument) : null
+    const doc = await this.model
+      .findById(id)
+      .populate(POPULATE_OPTIONS)
+      .lean<CitaLean>()
+    return doc ? this.toEntity(doc) : null
   }
 
   async create(data: ICreateCitaData): Promise<CitaEntity> {
@@ -146,6 +175,6 @@ export class MongooseCitaRepository implements ICitaRepository {
       whatsappMessage: data.whatsappMessage,
       whatsappContact: data.whatsappContact,
     })
-    return this.toEntity(doc)
+    return this.toEntity(doc.toObject<CitaLean>())
   }
 }
