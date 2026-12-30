@@ -20,11 +20,11 @@ export function getAllCotizacionesHandler(req: NextRequest) {
   return apiHandler(
     req,
     { access: { cotizacion: ["read"] }, tier: "authenticated" },
-    async () => {
+    async ({ scope }) => {
       const filtersDTO = CotizacionFiltersSchema.parse(
         Object.fromEntries(req.nextUrl.searchParams)
       )
-      const data = await cotizacionFactory().getAll.execute(filtersDTO)
+      const data = await cotizacionFactory().getAll.execute(filtersDTO, scope)
       return ResponseFactory.success(data, "Cotizaciones obtenidas")
     }
   )
@@ -39,9 +39,9 @@ export function getCotizacionByIdHandler(req: NextRequest, ctx: IdContext) {
   return apiHandler(
     req,
     { access: { cotizacion: ["read"] }, tier: "authenticated" },
-    async () => {
+    async ({ scope }) => {
       const { id } = CotizacionIdSchema.parse(await ctx.params)
-      const data = await cotizacionFactory().getById.execute(id)
+      const data = await cotizacionFactory().getById.execute(id, scope)
       return ResponseFactory.success(data, "Cotización obtenida")
     }
   )

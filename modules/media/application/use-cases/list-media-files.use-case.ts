@@ -19,6 +19,7 @@ export class ListMediaFilesUseCase {
 
     const filters = {
       entityType: dto.entityType,
+      assigned: dto.assigned,
       entityId: dto.entityId,
       search: dto.search,
       limit,

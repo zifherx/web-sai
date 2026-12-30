@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { VehiculoEntity } from "@/modules/vehiculo/domain/vehiculo.entity"
 import {
   type ICreateVehiculoData,
@@ -7,6 +6,7 @@ import {
   type VehiculoFilters,
 } from "@/modules/vehiculo/domain/vehiculo.repository"
 import { type VehiculoDocument } from "@/modules/vehiculo/infrastructure/mongoose/vehiculo.schema"
+import { refId } from "@/shared/infrastructure/mongoose/populated"
 import { type Model } from "mongoose"
 
 export class MongooseVehiculoRepository implements IVehiculoRepository {
@@ -14,7 +14,7 @@ export class MongooseVehiculoRepository implements IVehiculoRepository {
 
   private toEntity(doc: VehiculoDocument): VehiculoEntity {
     return new VehiculoEntity(
-      (doc._id as any).toString(),
+      refId(doc._id),
       doc.name,
       doc.slug,
       doc.codigo_flashdealer,

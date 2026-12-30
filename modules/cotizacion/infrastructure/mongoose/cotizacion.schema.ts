@@ -10,6 +10,7 @@ export interface CotizacionDocument extends Document {
   utmMedium: string
   utmCampaign: string
   utmTerm: string
+  utmContent: string
   urlCampana: string
   createdAt: Date
   updatedAt: Date
@@ -30,6 +31,7 @@ const cotizacionSchema = new Schema<CotizacionDocument>(
     utmMedium: { type: String, default: "" },
     utmCampaign: { type: String, default: "" },
     utmTerm: { type: String, default: "" },
+    utmContent: { type: String, default: "" },
     urlCampana: { type: String, default: "" },
   },
   {

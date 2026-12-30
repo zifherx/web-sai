@@ -1,5 +1,5 @@
 import { httpClient } from "@/lib/http/axios.client"
-import type { APIResponse, ISedeFilters, SedeType } from "@/types"
+import type { APIResponse, ISedeFilters, SedePayload, SedeType } from "@/types"
 
 export const sedeService = {
   getAll: async (filters?: ISedeFilters): Promise<SedeType[]> => {
@@ -49,16 +49,17 @@ export const sedeService = {
     )
     return data.data
   },
-  create: async (
-    payload: Omit<SedeType, "id" | "createdAt" | "updatedAt" | "createdBy">
-  ): Promise<SedeType> => {
+  create: async (payload: SedePayload): Promise<SedeType> => {
     const { data } = await httpClient.post<APIResponse<SedeType>>(
       `/sede`,
       payload
     )
     return data.data
   },
-  update: async (id: string, payload: Partial<SedeType>): Promise<SedeType> => {
+  update: async (
+    id: string,
+    payload: Partial<SedePayload>
+  ): Promise<SedeType> => {
     const { data } = await httpClient.patch<APIResponse<SedeType>>(
       `/sede/${id}`,
       payload

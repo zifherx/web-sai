@@ -51,6 +51,9 @@ jobs:
     name: quality
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # comentario de cobertura en el PR
     steps:
       - uses: actions/checkout@v6
 
@@ -74,8 +77,14 @@ jobs:
       - name: ESLint (incluye las reglas de arquitectura)
         run: pnpm lint:ci
 
-      - name: Tests unitarios
-        run: pnpm test
+      - name: Tests unitarios con cobertura (falla si baja del piso)
+        run: pnpm test:coverage
+
+      - name: Reporte de cobertura en el PR
+        if: always() && github.event_name == 'pull_request'
+        uses: davelosert/vitest-coverage-report-action@v2
+        with:
+          vite-config-path: vitest.config.ts
 
   integration:
     name: integration

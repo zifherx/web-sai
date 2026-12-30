@@ -1,4 +1,5 @@
 import { IdParamSchema } from "@/shared/application/validation/object-id.schema"
+import { partialUpdate } from "@/shared/application/validation/partial-update"
 import { z } from "zod"
 
 export const CreatePortadaSchema = z.object({
@@ -12,7 +13,7 @@ export const CreatePortadaSchema = z.object({
   isActive: z.boolean().default(true),
 })
 
-export const UpdatePortadaSchema = CreatePortadaSchema.partial()
+export const UpdatePortadaSchema = partialUpdate(CreatePortadaSchema)
 
 export const PortadaIdSchema = IdParamSchema
 

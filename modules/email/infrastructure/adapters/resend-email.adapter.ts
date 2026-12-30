@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { type IEmailPort } from "@/modules/email/domain/email.repository"
 import {
   type SendCitaEmailParams,
@@ -27,9 +26,10 @@ export class ResendEmailAdapter implements IEmailPort {
         return { success: false, error: error.message }
       }
       return { success: true, id: data?.id }
-    } catch (err: any) {
-      console.error("[ResendEmailAdapter] unexpected error:", err.message)
-      return { success: false, error: err.message }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      console.error("[ResendEmailAdapter] unexpected error:", message)
+      return { success: false, error: message }
     }
   }
 

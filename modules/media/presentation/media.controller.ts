@@ -125,3 +125,19 @@ export function renameMediaFileHandler(req: NextRequest, ctx: IdContext) {
     return ResponseFactory.success(data, "Archivo renombrado correctamente")
   })
 }
+
+/**
+ * POST /api/media/sync
+ * Importa a la biblioteca lo que ya existe en UploadThing y vincula cada
+ * archivo con el registro que lo usa. Idempotente.
+ */
+export function syncMediaLibraryHandler(req: NextRequest) {
+  return apiHandler(
+    req,
+    { access: { media: ["create", "update"] } },
+    async ({ sesion }) => {
+      const data = await mediaFactory().sync.execute(sesion.usuarioId)
+      return ResponseFactory.success(data, "Biblioteca sincronizada")
+    }
+  )
+}

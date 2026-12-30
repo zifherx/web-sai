@@ -35,6 +35,7 @@ export class CreateCotizacionUseCase {
       utmMedium: dto.utmMedium,
       utmCampaign: dto.utmCampaign,
       utmTerm: dto.utmTerm,
+      utmContent: dto.utmContent,
       urlCampana: dto.urlCampana,
     })
 

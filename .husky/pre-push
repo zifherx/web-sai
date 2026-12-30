@@ -1,0 +1,2 @@
+# Antes de subir: tipos y tests unitarios (~30 s). Saltar: git push --no-verify
+pnpm typecheck && pnpm test

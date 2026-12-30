@@ -6,6 +6,7 @@ import type {
 } from "@/modules/media/domain/media.repository"
 import { MediaRecordModel } from "@/modules/media/infrastructure/mongoose/media-record.schema"
 import { MongooseMediaMapper } from "@/modules/media/infrastructure/mongoose/mongoose-media.mapper"
+import { escapeRegex } from "@/shared/infrastructure/mongoose/escape-regex"
 
 export class MongooseMediaRepository implements IMediaRepository {
   // Queries
@@ -19,6 +20,13 @@ export class MongooseMediaRepository implements IMediaRepository {
     const doc = await MediaRecordModel.findOne({ fileKey }).lean()
     if (!doc) return null
     return MongooseMediaMapper.toDomain(doc)
+  }
+
+  async findAllFileKeys(): Promise<Set<string>> {
+    const docs = await MediaRecordModel.find()
+      .select({ fileKey: 1, _id: 0 })
+      .lean<{ fileKey: string }[]>()
+    return new Set(docs.map((d) => d.fileKey))
   }
 
   async findMany(filters: FindManyFilters = {}): Promise<MediaFile[]> {
@@ -70,6 +78,8 @@ export class MongooseMediaRepository implements IMediaRepository {
       props.id,
       {
         $set: {
+          // Antes no se guardaba fileName: renombrar no persistía en la BD.
+          fileName: props.fileName,
           entityType: props.entityType,
           entityId: props.entityId,
           fieldName: props.fieldName,
@@ -98,12 +108,15 @@ export class MongooseMediaRepository implements IMediaRepository {
 
     if (filters.entityType) {
       query.entityType = filters.entityType
+    } else if (filters.assigned !== undefined) {
+      query.entityType = filters.assigned ? { $ne: "unassigned" } : "unassigned"
     }
     if (filters.entityId) {
       query.entityId = filters.entityId
     }
     if (filters.search) {
-      query.fileName = { $regex: filters.search, $options: "i" }
+      // Escapado: el texto del usuario no debe interpretarse como regex.
+      query.fileName = { $regex: escapeRegex(filters.search), $options: "i" }
     }
     return query
   }

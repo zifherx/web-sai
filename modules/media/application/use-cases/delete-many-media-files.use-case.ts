@@ -1,5 +1,8 @@
 import type { DeleteManyMediaFilesDto } from "@/modules/media/application/dto/media.dto"
-import { MediaFileNotFoundError } from "@/modules/media/domain/media.errors"
+import {
+  MediaFileInUseError,
+  MediaFileNotFoundError,
+} from "@/modules/media/domain/media.errors"
 import type { IMediaRepository } from "@/modules/media/domain/media.repository"
 import type { IStorageService } from "@/modules/media/domain/storage.port"
 
@@ -18,6 +21,9 @@ export class DeleteManyMediaFilesUseCase {
         return file
       })
     )
+
+    const enUso = mediaFiles.find((f) => f.isAssigned())
+    if (enUso) throw new MediaFileInUseError(enUso.fileName, enUso.entityType)
 
     const fileKeys = mediaFiles.map((f) => f.fileKey)
 

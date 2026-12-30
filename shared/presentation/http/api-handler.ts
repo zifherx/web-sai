@@ -1,12 +1,14 @@
 import { ForbiddenError, UnauthorizedError } from "@/shared/domain/auth-error"
 import {
-  hasPermission,
+  can,
   type PermissionRequest,
-} from "@/shared/infrastructure/auth/permissions"
+} from "@/shared/domain/authorization/permission-statement"
+import { type SedeScope } from "@/shared/domain/authorization/sede-scope"
 import {
   resolveSesion,
   type SesionUsuario,
 } from "@/shared/infrastructure/auth/resolve-sesion"
+import { resolveRoleAccess } from "@/shared/infrastructure/auth/role-access"
 import { connectDB } from "@/shared/infrastructure/connection"
 import { type RateLimitTier } from "@/shared/infrastructure/rate-limit/rate-limiter"
 import {
@@ -31,6 +33,7 @@ type SesionFor<A extends ApiAccess> = A extends "public"
 
 export interface ApiContext<A extends ApiAccess> {
   sesion: SesionFor<A>
+  scope: SedeScope | null
 }
 
 export function apiHandler<A extends ApiAccess>(
@@ -45,17 +48,27 @@ export function apiHandler<A extends ApiAccess>(
     const rl = await applyRateLimit(req, tier, sesion?.usuarioId ?? null)
     if (!rl.allowed) return rl.response
 
-    authorize(options.access, sesion)
+    const scope = await authorize(options.access, sesion)
 
     if (options.db !== false) await connectDB()
-    const response = await action({ sesion: sesion as SesionFor<A> })
+    const response = await action({
+      sesion: sesion as SesionFor<A>,
+      scope,
+    })
     return withRateLimitHeaders(response, rl.headers)
   })
 }
 
-function authorize(access: ApiAccess, sesion: SesionUsuario | null): void {
-  if (access === "public") return
+async function authorize(
+  access: ApiAccess,
+  sesion: SesionUsuario | null
+): Promise<SedeScope | null> {
+  if (access === "public") return null
   if (!sesion) throw new UnauthorizedError()
-  if (access === "authenticated") return
-  if (!hasPermission(sesion.rol, access)) throw new ForbiddenError()
+
+  const role = await resolveRoleAccess(sesion.rol)
+  if (access !== "authenticated" && !can(role?.permissions, access)) {
+    throw new ForbiddenError()
+  }
+  return role?.sedeScoped ? { sedeIds: sesion.sedeIds } : null
 }

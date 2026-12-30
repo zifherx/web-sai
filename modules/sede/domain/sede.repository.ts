@@ -51,3 +51,18 @@ export interface ISedeRepository {
   update(id: string, data: IUpdateSedeData): Promise<SedeEntity | null>
   delete(id: string): Promise<SedeEntity | null>
 }
+
+/** Registros de otros módulos que apuntan a una sede. */
+export interface SedeReferencias {
+  citas: number
+  cotizaciones: number
+  reclamos: number
+  usuarios: number
+}
+
+export interface ISedeReferencesPort {
+  count(sedeId: string): Promise<SedeReferencias>
+}
+
+/** Páginas públicas que muestran sedes y deben regenerarse al cambiarlas. */
+export const SEDE_PUBLIC_PATHS = ["/nosotros/ubicanos", "/posventa/talleres"]

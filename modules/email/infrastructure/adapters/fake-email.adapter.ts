@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* eslint-disable no-console -- adaptador de desarrollo: imprimir el correo en consola es su función */
 import { type IEmailPort } from "@/modules/email/domain/email.repository"
 import {
   type SendCitaEmailParams,

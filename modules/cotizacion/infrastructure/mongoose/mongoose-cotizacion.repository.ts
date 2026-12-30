@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CotizacionEntity } from "@/modules/cotizacion/domain/cotizacion.entity"
 import {
   type CotizacionFilters,
@@ -6,7 +5,12 @@ import {
   type ICreateCotizacionData,
 } from "@/modules/cotizacion/domain/cotizacion.repository"
 import { type CotizacionDocument } from "@/modules/cotizacion/infrastructure/mongoose/cotizacion.schema"
-import { type Model } from "mongoose"
+import {
+  isPopulated,
+  refId,
+  type RefValue,
+} from "@/shared/infrastructure/mongoose/populated"
+import { type Model, type QueryFilter, type Types } from "mongoose"
 
 const POPULATE_COTIZACION_OPTIONS = [
   {
@@ -24,34 +28,56 @@ const POPULATE_COTIZACION_OPTIONS = [
   },
 ]
 
+interface ClienteRef {
+  name: string
+  tipoDocumento: string
+  numeroDocumento: string
+  celular: string
+  email: string
+}
+interface VehiculoRef {
+  name: string
+  slug: string
+  imageUrl: string
+  precioBase: number
+  marca?: RefValue<{ name: string }>
+}
+interface SedeRef {
+  name: string
+  ciudad: string
+  codexHR: string
+}
+
+type CotizacionLean = Omit<
+  CotizacionDocument,
+  "clienteId" | "vehiculoId" | "sedeId" | "_id"
+> & {
+  _id: Types.ObjectId | string
+  clienteId: RefValue<ClienteRef>
+  vehiculoId: RefValue<VehiculoRef>
+  sedeId: RefValue<SedeRef>
+}
+
 export class MongooseCotizacionRepository implements ICotizacionRepository {
   constructor(private readonly model: Model<CotizacionDocument>) {}
 
-  private toEntity(doc: CotizacionDocument): CotizacionEntity {
-    const cliente = doc.clienteId as any
-    const vehiculo = doc.vehiculoId as any
-    const sede = doc.sedeId as any
-
-    const isPopulated = (v: any): boolean =>
-      v != null && typeof v === "object" && "_id" in v
+  private toEntity(doc: CotizacionLean): CotizacionEntity {
+    const { clienteId: cliente, vehiculoId: vehiculo, sedeId: sede } = doc
 
     return new CotizacionEntity(
-      (doc._id as any).toString(),
-      isPopulated(cliente)
-        ? cliente._id.toString()
-        : (cliente?.toString() ?? ""),
-      isPopulated(vehiculo)
-        ? vehiculo._id.toString()
-        : (vehiculo?.toString() ?? ""),
-      isPopulated(sede) ? sede._id.toString() : (sede?.toString() ?? ""),
+      doc._id.toString(),
+      refId(cliente),
+      refId(vehiculo),
+      refId(sede),
       doc.ciudad,
       doc.intencionCompra,
       doc.utmSource || undefined,
       doc.utmMedium || undefined,
       doc.utmCampaign || undefined,
       doc.utmTerm || undefined,
+      doc.utmContent || undefined,
       doc.urlCampana || undefined,
-      isPopulated(cliente)
+      isPopulated<ClienteRef>(cliente)
         ? {
             id: cliente._id.toString(),
             name: cliente.name,
@@ -61,17 +87,20 @@ export class MongooseCotizacionRepository implements ICotizacionRepository {
             email: cliente.email,
           }
         : undefined,
-      isPopulated(vehiculo)
+      isPopulated<VehiculoRef>(vehiculo)
         ? {
             id: vehiculo._id.toString(),
             name: vehiculo.name,
             slug: vehiculo.slug,
             imageUrl: vehiculo.imageUrl,
             precioBase: vehiculo.precioBase,
-            marca: vehiculo.marcaId?.name ?? "",
+            // Antes leía `marcaId` (no existe en Vehiculo): la marca salía vacía.
+            marca: isPopulated<{ name: string }>(vehiculo.marca)
+              ? vehiculo.marca.name
+              : "",
           }
         : undefined,
-      isPopulated(sede)
+      isPopulated<SedeRef>(sede)
         ? {
             id: sede._id.toString(),
             name: sede.name,
@@ -84,9 +113,11 @@ export class MongooseCotizacionRepository implements ICotizacionRepository {
     )
   }
 
-  private buildQuery(filters?: CotizacionFilters): Record<string, unknown> {
+  private buildQuery(
+    filters?: CotizacionFilters
+  ): QueryFilter<CotizacionDocument> {
     if (!filters) return {}
-    const query: Record<string, unknown> = {}
+    const query: QueryFilter<CotizacionDocument> = {}
 
     if (filters.from && filters.to) {
       query.createdAt = {
@@ -94,7 +125,7 @@ export class MongooseCotizacionRepository implements ICotizacionRepository {
         $lte: new Date(filters.to),
       }
     }
-    if (filters.sedeId) query.sedeId = filters.sedeId
+    if (filters.sedeIds) query.sedeId = { $in: filters.sedeIds }
     if (filters.intencionCompra) query.intencionCompra = filters.intencionCompra
     if (filters.utmSource) query.utmSource = filters.utmSource
     if (filters.utmCampaign) query.utmCampaign = filters.utmCampaign
@@ -107,16 +138,16 @@ export class MongooseCotizacionRepository implements ICotizacionRepository {
       .find(this.buildQuery(filters))
       .sort({ createdAt: -1 })
       .populate(POPULATE_COTIZACION_OPTIONS)
-      .lean()
-    return (docs as CotizacionDocument[]).map((d) => this.toEntity(d))
+      .lean<CotizacionLean[]>()
+    return docs.map((d) => this.toEntity(d))
   }
 
   async findById(id: string): Promise<CotizacionEntity | null> {
     const doc = await this.model
       .findById(id)
       .populate(POPULATE_COTIZACION_OPTIONS)
-      .lean()
-    return doc ? this.toEntity(doc as CotizacionDocument) : null
+      .lean<CotizacionLean>()
+    return doc ? this.toEntity(doc) : null
   }
 
   async create(data: ICreateCotizacionData): Promise<CotizacionEntity> {
@@ -130,8 +161,9 @@ export class MongooseCotizacionRepository implements ICotizacionRepository {
       utmMedium: data.utmMedium ?? "",
       utmCampaign: data.utmCampaign ?? "",
       utmTerm: data.utmTerm ?? "",
+      utmContent: data.utmContent ?? "",
       urlCampana: data.urlCampana ?? "",
     })
-    return this.toEntity(doc)
+    return this.toEntity(doc.toObject<CotizacionLean>())
   }
 }

@@ -60,6 +60,7 @@ export interface RenameMediaFileDto {
 
 export interface ListMediaFilesDto {
   entityType?: EntityType
+  assigned?: boolean
   entityId?: string
   search?: string
   limit?: number

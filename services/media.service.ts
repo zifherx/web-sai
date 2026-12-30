@@ -1,9 +1,16 @@
 import { httpClient } from "@/lib/http/axios.client"
-import { type APIResponse, type IMediaFilters, type MediaFileType } from "@/types"
+import {
+  type APIResponse,
+  type IMediaFilters,
+  type MediaFileType,
+  type MediaSyncResultType,
+  type PaginatedMediaType,
+} from "@/types"
 
 export const mediaService = {
-  list: async (filters?: IMediaFilters): Promise<MediaFileType[]> => {
-    const { data } = await httpClient.get<APIResponse<MediaFileType[]>>(
+  /** Listado paginado (`/api/media` devuelve `{ data, total, limit, offset }`). */
+  list: async (filters?: IMediaFilters): Promise<PaginatedMediaType> => {
+    const { data } = await httpClient.get<APIResponse<PaginatedMediaType>>(
       "/media",
       { params: filters }
     )
@@ -31,31 +38,22 @@ export const mediaService = {
     )
     return data.data
   },
-  assignMany: async (payload: {
-    mediaFileIds: string[]
-    entityType: string
-    entityId: string
-    fieldName?: string
-  }): Promise<MediaFileType[]> => {
-    const { data } = await httpClient.post<APIResponse<MediaFileType[]>>(
-      "/media/bulk/assign",
-      payload
-    )
-    return data.data
-  },
   remove: async (id: string): Promise<void> => {
     await httpClient.delete(`/media/${id}`)
   },
   removeMany: async (mediaFileIds: string[]): Promise<void> => {
-    await httpClient.delete("/media/bulk/ delete", { data: { mediaFileIds } })
+    await httpClient.delete("/media/bulk/delete", { data: { mediaFileIds } })
   },
   rename: async (id: string, fileName: string): Promise<MediaFileType> => {
     const { data } = await httpClient.patch<APIResponse<MediaFileType>>(
       `/media/${id}/rename`,
-      {
-        fileName,
-      }
+      { fileName }
     )
+    return data.data
+  },
+  sync: async (): Promise<MediaSyncResultType> => {
+    const { data } =
+      await httpClient.post<APIResponse<MediaSyncResultType>>("/media/sync")
     return data.data
   },
 }

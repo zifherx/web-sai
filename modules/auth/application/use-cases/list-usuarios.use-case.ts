@@ -1,4 +1,7 @@
-import { type IUsuario } from "@/modules/auth/application/dto/usuario.dto"
+import {
+  type IUsuario,
+  toUsuarioDTO,
+} from "@/modules/auth/application/dto/usuario.dto"
 import { type IUserRepository } from "@/modules/auth/domain/usuario.repository"
 
 export class ListUsuariosUseCase {
@@ -6,12 +9,6 @@ export class ListUsuariosUseCase {
 
   async execute(): Promise<IUsuario[]> {
     const usuarios = await this.userRepository.findAll()
-    return usuarios.map((u) => ({
-      id: u.id,
-      email: u.email,
-      nombre: u.nombre,
-      rol: u.rol,
-      sedeId: u.sedeId,
-    }))
+    return usuarios.map(toUsuarioDTO)
   }
 }

@@ -1,31 +1,8 @@
-import { type badgeVariants } from "@/components/ui/badge"
-import { type RolUsuario } from "@/shared/domain/rol-usuario"
-import { type statement } from "@/shared/infrastructure/auth/permissions"
-import { type VariantProps } from "class-variance-authority"
-
-type BadgeVariant = VariantProps<typeof badgeVariants>["variant"]
-
-type Recurso = keyof typeof statement
-
-export const ROL_USUARIO_DESCRIPCION: Record<RolUsuario, string> = {
-  admin:
-    "Acceso total: usuarios, configuración del sitio, contenido, leads y legal.",
-  editor:
-    "Gestiona portadas, vehículos, carrocerías, marcas y media. Solo lectura en legal.",
-  editorLegal:
-    "Edita y publica páginas legales, promociones y notas legales de vehículos.",
-  sede: "Consulta las citas, cotizaciones y reclamos. Requiere una sede asignada.",
-}
-
-export const ROL_USUARIO_BADGE: Record<RolUsuario, BadgeVariant> = {
-  admin: "default",
-  editor: "secondary",
-  editorLegal: "secondary",
-  sede: "outline",
-}
+import { type Recurso } from "@/shared/domain/authorization/permission-statement"
 
 export const RECURSO_LABEL: Record<Recurso, string> = {
   usuario: "Usuarios",
+  rol: "Roles y permisos",
   siteSettings: "Configuración del sitio",
   systemEmail: "Correos del sistema",
   bitacora: "Bitácora",
@@ -44,6 +21,35 @@ export const RECURSO_LABEL: Record<Recurso, string> = {
   vehicleLegalNote: "Notas legales de vehículos",
 }
 
+/** Agrupación de la matriz de permisos (mismo orden que el catálogo). */
+export const RECURSO_GRUPOS: { label: string; recursos: Recurso[] }[] = [
+  {
+    label: "Sistema",
+    recursos: ["usuario", "rol", "siteSettings", "systemEmail", "bitacora"],
+  },
+  {
+    label: "Catálogo",
+    recursos: ["portada", "marca", "carroceria", "vehiculo", "sede", "media"],
+  },
+  {
+    label: "Leads",
+    recursos: ["cita", "cotizacion", "reclamo", "leadCorporativo"],
+  },
+  {
+    label: "Legal",
+    recursos: ["legalPage", "legalPromotion", "vehicleLegalNote"],
+  },
+]
+
+export const ACCIONES_MATRIZ = [
+  "read",
+  "create",
+  "update",
+  "delete",
+  "publish",
+  "restore",
+] as const
+
 export const ACCION_LABEL: Record<string, string> = {
   read: "Ver",
   create: "Crear",
@@ -52,3 +58,6 @@ export const ACCION_LABEL: Record<string, string> = {
   publish: "Publicar",
   restore: "Restaurar",
 }
+
+/** Recursos de leads que se filtran por sede cuando el rol trabaja por sede (A1). */
+export const RECURSOS_POR_SEDE: Recurso[] = ["cita", "cotizacion", "reclamo"]

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Sede sin fotografía">
+  <rect width="640" height="360" fill="#eef2f7"/>
+  <g fill="none" stroke="#9aa9bd" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M200 270V150l120-60 120 60v120"/>
+    <path d="M170 270h300"/>
+    <path d="M285 270v-60h70v60"/>
+    <path d="M235 165h40M365 165h40M235 205h30M375 205h30"/>
+  </g>
+  <text x="320" y="320" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" fill="#7b8aa0">Automotores Inka</text>
+</svg>

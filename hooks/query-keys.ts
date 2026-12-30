@@ -79,6 +79,7 @@ export const authKeys = {
 
 export const usuarioKeys = {
   all: () => ["usuarios"] as const,
+  roles: () => ["usuarios", "roles"] as const,
 }
 
 export const mediaKeys = {
@@ -91,4 +92,18 @@ export const mediaKeys = {
 export const siteSettingsKeys = {
   all: () => ["site-settings"] as const,
   maintenance: () => ["site-settings", "maintenance"] as const,
+}
+
+export const legalKeys = {
+  all: () => ["legal"] as const,
+  pages: () => ["legal", "pages"] as const,
+  page: (slug: string) => ["legal", "pages", slug] as const,
+  pageRevisions: (slug: string) =>
+    ["legal", "pages", slug, "revisions"] as const,
+  promotions: () => ["legal", "promotions"] as const,
+  promotion: (id: string) => ["legal", "promotions", id] as const,
+  promotionRevisions: (id: string) =>
+    ["legal", "promotions", id, "revisions"] as const,
+  revision: (owner: string, revisionId: string) =>
+    ["legal", "revision", owner, revisionId] as const,
 }

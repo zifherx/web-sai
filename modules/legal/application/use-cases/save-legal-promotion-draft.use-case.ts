@@ -3,8 +3,8 @@ import {
   type SaveLegalPromotionDraftDTO,
 } from "@/modules/legal/application/dto/legal.dto"
 import { LegalMapper } from "@/modules/legal/application/legal.mapper"
-import { LegalPromotionNotFoundError } from "@/modules/legal/domain/legal.errors"
 import { type ILegalPromotionRepository } from "@/modules/legal/domain/legal-promotion.repository"
+import { LegalPromotionNotFoundError } from "@/modules/legal/domain/legal.errors"
 import { buildContentSnapshot } from "@/shared/application/content-versioning/build-content-snapshot"
 import { VersionConflictError } from "@/shared/domain/content-versioning/content-versioning.error"
 import { type ContentAuthor } from "@/shared/domain/content-versioning/versioned-content"
@@ -30,7 +30,7 @@ export class SaveLegalPromotionDraftUseCase {
     const now = this.clock()
     const snapshot = buildContentSnapshot(
       this.processor,
-      { title: dto.title, content: dto.content, seo: null },
+      { title: dto.title, content: dto.content, seo: dto.seo },
       "rich-with-tables"
     )
     const next = promotion.versioned.withDraft(snapshot, author, now)

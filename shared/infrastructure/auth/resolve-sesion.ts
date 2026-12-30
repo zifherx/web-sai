@@ -6,6 +6,7 @@ export interface SesionUsuario {
   usuarioId: string
   nombre: string
   rol: string
+  sedeIds: string[]
 }
 
 const sesionPorRequest = new WeakMap<Request, Promise<SesionUsuario | null>>()
@@ -29,5 +30,11 @@ async function cargarSesion(req: NextRequest): Promise<SesionUsuario | null> {
     usuarioId: session.user.id,
     nombre: session.user.name,
     rol: String(session.user.rol ?? ""),
+    sedeIds: toSedeIds(session.user.sedeIds),
   }
+}
+
+export function toSedeIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  return value.filter((v): v is string => typeof v === "string" && v !== "")
 }

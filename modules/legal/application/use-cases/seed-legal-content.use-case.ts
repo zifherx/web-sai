@@ -3,8 +3,8 @@ import {
   type LegalSeedResultDTO,
 } from "@/modules/legal/application/dto/legal.dto"
 import { ALL_LEGAL_PATHS } from "@/modules/legal/application/legal-public-paths"
-import { LegalPromotionEntity } from "@/modules/legal/domain/legal-promotion.entity"
 import { type ILegalPageRepository } from "@/modules/legal/domain/legal-page.repository"
+import { LegalPromotionEntity } from "@/modules/legal/domain/legal-promotion.entity"
 import { type ILegalPromotionRepository } from "@/modules/legal/domain/legal-promotion.repository"
 import { buildContentSnapshot } from "@/shared/application/content-versioning/build-content-snapshot"
 import { ContentRevision } from "@/shared/domain/content-versioning/content-revision"
@@ -83,7 +83,11 @@ export class SeedLegalContentUseCase {
       const versioned = VersionedContent.createPublished(
         buildContentSnapshot(
           this.processor,
-          { title: promo.title, content: promo.content, seo: null },
+          {
+            title: promo.title,
+            content: promo.content,
+            seo: promo.seo ?? null,
+          },
           "rich-with-tables"
         ),
         SEED_AUTHOR,

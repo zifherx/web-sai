@@ -4,6 +4,7 @@ import {
   type LegalPromotionDTO,
   type LegalPromotionSummaryDTO,
   type PublicLegalPageDTO,
+  type PublicLegalPromotionDetailDTO,
 } from "@/modules/legal/application/dto/legal.dto"
 import { type LegalPageEntity } from "@/modules/legal/domain/legal-page.entity"
 import { type LegalPromotionEntity } from "@/modules/legal/domain/legal-promotion.entity"
@@ -71,6 +72,24 @@ export const LegalMapper = {
       order: p.order,
       validity: p.validityStatusAt(now),
       attachment: p.attachment,
+    }
+  },
+
+  toPublicPromotionDetailDTO(
+    p: LegalPromotionEntity,
+    publication: ContentPublication,
+    now: Date
+  ): PublicLegalPromotionDetailDTO {
+    return {
+      slug: p.slug,
+      title: publication.title,
+      content: publication.content,
+      seo: publication.seo,
+      attachment: p.attachment,
+      validFrom: limaDate(p.validFrom),
+      validTo: limaDate(p.validTo),
+      validity: p.validityStatusAt(now) === "expired" ? "expired" : "active",
+      publishedAt: publication.publishedAt.toISOString(),
     }
   },
 

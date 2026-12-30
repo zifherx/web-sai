@@ -3,7 +3,7 @@ import { type CotizacionEntity } from "@/modules/cotizacion/domain/cotizacion.en
 export interface CotizacionFilters {
   from?: string
   to?: string
-  sedeId?: string
+  sedeIds?: string[]
   intencionCompra?: string
   utmSource?: string
   utmCampaign?: string
@@ -19,6 +19,7 @@ export interface ICreateCotizacionData {
   utmMedium?: string
   utmCampaign?: string
   utmTerm?: string
+  utmContent?: string
   urlCampana?: string
 }
 

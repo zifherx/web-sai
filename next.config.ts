@@ -1,5 +1,7 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import { type NextConfig } from "next"
+import { PHASE_PRODUCTION_BUILD } from "next/constants"
+
+const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
@@ -59,4 +61,13 @@ const nextConfig = {
   reactStrictMode: true,
 }
 
-export default nextConfig
+export default function config(phase: string): NextConfig {
+  if (phase !== PHASE_PRODUCTION_BUILD) return nextConfig
+  return {
+    ...nextConfig,
+    experimental: {
+      ...nextConfig.experimental,
+      cpus: Number(process.env.NEXT_BUILD_CPUS ?? 4),
+    },
+  }
+}

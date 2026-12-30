@@ -1,11 +1,16 @@
 import { type CarroceriaResponseDTO } from "@/modules/carroceria/application/dto/carroceria.dto"
 import { type MarcaResponseDTO } from "@/modules/marca/application/dto/marca.dto"
-import { type MediaFileResponseDto } from "@/modules/media/application/dto/media.dto"
+import {
+  type MediaFileResponseDto,
+  type PaginatedMediaResponseDto,
+} from "@/modules/media/application/dto/media.dto"
+import type { SyncMediaLibraryResult } from "@/modules/media/application/use-cases/sync-media-library.use-case"
 import {
   type EntityType,
   type FieldName,
 } from "@/modules/media/domain/media-file.entity"
 import { type PortadaResponseDTO } from "@/modules/portada/application/dto/portada.dto"
+import type { SedePayloadDTO } from "@/modules/sede/application/dto/sede.dto"
 import {
   type CoordenadasResponseDTO,
   type HorarioResponseDTO,
@@ -46,6 +51,8 @@ export type CarroceriaType = CarroceriaResponseDTO
 export type ICoordenadasMapa = CoordenadasResponseDTO
 export type IHorarioSede = HorarioResponseDTO
 export type SedeType = SedeResponseDTO
+/** Cuerpo de creación/edición de una sede (marcas como ids). */
+export type SedePayload = SedePayloadDTO
 export type IColor = ColorResponseDTO
 export type IFeature = FeatureResponseDTO
 export type IFeatures = VehiculoResponseDTO["features"]
@@ -110,6 +117,7 @@ export interface ReclamoType {
 
 export interface ReclamoResponseType {
   id: string
+  sedeId: string | null
   numeroReclamo: string
   fecha: string
   hora: string
@@ -120,8 +128,13 @@ export type MediaEntityType = EntityType
 export type MediaFieldName = FieldName
 export type MediaFileType = MediaFileResponseDto
 
+export type PaginatedMediaType = PaginatedMediaResponseDto
+export type MediaSyncResultType = SyncMediaLibraryResult
+
 export interface IMediaFilters {
   entityType?: MediaEntityType
+  /** `false` = solo sin asignar · `true` = solo en uso. */
+  assigned?: boolean
   entityId?: string
   search?: string
   limit?: number

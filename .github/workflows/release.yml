@@ -1,0 +1,53 @@
+name: Release
+
+# Cada merge a main (release → main o hotfix) crea un tag vX.Y.Z y un GitHub
+# Release con notas generadas a partir de los títulos de los PR. No hace
+# commits en main, así que no choca con branch-flow ni con el ruleset.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Incremento (auto = según los commits)"
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # historial y tags completos
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Calcular la próxima versión
+        id: next
+        run: node scripts/release/next-version.mjs --bump "${{ inputs.bump || 'auto' }}"
+
+      - name: Crear tag y GitHub Release
+        if: steps.next.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: v${{ steps.next.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$VERSION" -m "Release $VERSION"
+          git push origin "$VERSION"
+          gh release create "$VERSION" --verify-tag --generate-notes --title "$VERSION"
+          echo "### Publicado $VERSION" >> "$GITHUB_STEP_SUMMARY"

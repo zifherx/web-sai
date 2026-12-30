@@ -44,4 +44,9 @@ export class BetterAuthAdapter implements IAuthPort {
       expiraEn: new Date(result.session.expiresAt),
     }
   }
+
+  async revocarSesiones(usuarioId: string): Promise<void> {
+    const ctx = await auth.$context
+    await ctx.internalAdapter.deleteUserSessions(usuarioId)
+  }
 }

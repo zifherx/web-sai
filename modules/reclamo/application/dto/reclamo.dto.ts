@@ -1,4 +1,7 @@
-import { IdParamSchema } from "@/shared/application/validation/object-id.schema"
+import {
+  IdParamSchema,
+  optionalObjectId,
+} from "@/shared/application/validation/object-id.schema"
 import { z } from "zod"
 
 export const CreateReclamoSchema = z.object({
@@ -36,6 +39,7 @@ export const CreateReclamoSchema = z.object({
 export const ReclamoIdSchema = IdParamSchema
 
 export const ReclamoFiltersSchema = z.object({
+  sedeId: optionalObjectId("ID de sede inválido"),
   tipoSolicitud: z.string().optional(),
   sedeCodexHR: z.string().optional(),
   fecha: z.string().optional(),
@@ -64,6 +68,7 @@ export type ReclamoResponseDTO = {
   email?: string
   celular: string
   // Sede
+  sedeId: string | null
   sedeCodexHR: string
   sedeCompra: string
   sedeDireccion: string

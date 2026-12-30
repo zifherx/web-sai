@@ -61,7 +61,7 @@ export const PromotionAttachmentSchema = z.object({
 })
 
 export const SaveLegalPageDraftSchema = SaveDraftSchema
-export const SaveLegalPromotionDraftSchema = SaveDraftSchema.omit({ seo: true })
+export const SaveLegalPromotionDraftSchema = SaveDraftSchema
 export type SaveLegalPromotionDraftDTO = z.infer<
   typeof SaveLegalPromotionDraftSchema
 >
@@ -146,6 +146,14 @@ export interface PublicLegalPromotionDTO {
   attachment: PromotionAttachment | null
 }
 
+export interface PublicLegalPromotionDetailDTO extends PublicLegalPromotionDTO {
+  seo: SeoMeta | null
+  validFrom: string | null
+  validTo: string | null
+  validity: Extract<PromotionValidityStatus, "active" | "expired">
+  publishedAt: string
+}
+
 export interface PublicVehicleLegalNoteDTO {
   vehiculoSlug: string
   title: string
@@ -173,6 +181,7 @@ export interface LegalSeedPromotion {
   slug: string
   title: string
   content: unknown
+  seo?: SeoMeta | null
   validFrom: Date | null
   validTo: Date | null
   isActive: boolean

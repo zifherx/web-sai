@@ -28,8 +28,11 @@ httpClient.interceptors.response.use(
   (error) => {
     const status = error.response?.status
 
-    if (status === 401 && typeof window !== "undefined") {
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    // En el propio login un 401 es «credenciales inválidas»: recargar borraría el aviso.
+    const isLogin = error.config?.url === "/auth/login"
+
+    if (status === 401 && !isLogin && typeof window !== "undefined") {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa a /login a propósito: limpia el estado del cliente al expirar la sesión
       window.location.href = "/login"
     }
 

@@ -112,6 +112,7 @@ export interface IParamsCotizacionVehicular {
   utm_medium?: string
   utm_campaign?: string
   utm_term?: string
+  utm_content?: string
 }
 
 export type FINANCIA_TU_AUTO_PAGE_PROPS = {
@@ -134,6 +135,7 @@ export type FINANCIAMIENTO_VIEW_PROPS = {
   initialUtmMedium?: string
   initialUtmCampaign?: string
   initialUtmTerm?: string
+  initialUtmContent?: string
 }
 
 export interface IGraciasFinanciamientoParams {

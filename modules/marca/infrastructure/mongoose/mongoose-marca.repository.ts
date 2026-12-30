@@ -1,7 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { MarcaEntity } from "@/modules/marca/domain/marca.entity"
 import { type IMarcaRepository } from "@/modules/marca/domain/marca.repository"
 import { type MarcaDocument } from "@/modules/marca/infrastructure/mongoose/marca.schema"
+import { refId } from "@/shared/infrastructure/mongoose/populated"
 import { type Model } from "mongoose"
 
 export class MongooseMarcaRepository implements IMarcaRepository {
@@ -9,7 +9,7 @@ export class MongooseMarcaRepository implements IMarcaRepository {
 
   private toEntity(doc: MarcaDocument): MarcaEntity {
     return new MarcaEntity(
-      (doc._id as any).toString(),
+      refId(doc._id),
       doc.name,
       doc.slug,
       doc.imageUrl,

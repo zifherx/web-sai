@@ -11,3 +11,12 @@ export class SedeAlreadyExistsError extends DomainError {
     super(`Ya existe una sede con el slug "${slug}"`, 409)
   }
 }
+
+export class SedeEnUsoError extends DomainError {
+  constructor(detalle: string) {
+    super(
+      `La sede tiene registros asociados (${detalle}). Desactívala en lugar de eliminarla`,
+      409
+    )
+  }
+}

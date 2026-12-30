@@ -83,9 +83,17 @@ emails/
 .vercel
 .env*
 postman__auth_collection.json
-scripts
+scripts/*
+!scripts/release/
 
 IMPLEMENTACION-LEGAL-FASES-1-4.md
 modulo-legal-cms-analisis_V2.md
 modulo-legal-cms-analisis.md
 ./reports
+gtm-meta-pixel.json
+
+# Playwright
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.cache/

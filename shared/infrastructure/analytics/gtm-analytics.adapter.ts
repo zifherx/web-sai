@@ -18,6 +18,8 @@ export class GtmAnalyticsAdapter implements IAnalyticsEventPort {
       window.dataLayer.push({
         event: event.name,
         event_module: event.module,
+        // Siempre presente: GTM conserva el valor anterior si se omite
+        event_id: event.eventId,
         ...event.payload,
       })
     }

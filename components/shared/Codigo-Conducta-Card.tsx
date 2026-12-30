@@ -1,4 +1,4 @@
-import { parseBoldText } from "@/lib/global.functions"
+import { parseBoldText } from "@/lib/text"
 import { cn } from "@/lib/utils"
 import { type CODIGO_CONDUCTA_CARD_PROPS } from "@/types"
 

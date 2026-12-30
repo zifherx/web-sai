@@ -1,4 +1,4 @@
-import { type Document, model, models, Schema } from "mongoose"
+import { type Document, model, models, Schema, type Types } from "mongoose"
 
 export interface ReclamoDocument extends Document {
   // Generales
@@ -21,6 +21,7 @@ export interface ReclamoDocument extends Document {
   vin: string
   placa: string
   sedeCodexHR: string
+  sedeId: Types.ObjectId | null
   sedeCompra: string
   sedeDireccion: string
   moneda: string
@@ -62,6 +63,7 @@ const reclamoSchema = new Schema<ReclamoDocument>(
     vin: { type: String, default: "" },
     placa: { type: String, default: "" },
     sedeCodexHR: { type: String, required: true, uppercase: true },
+    sedeId: { type: Schema.Types.ObjectId, ref: "Sucursal", default: null },
     sedeCompra: { type: String, default: "" },
     sedeDireccion: { type: String, default: "" },
     moneda: { type: String, default: "pen" },
@@ -88,6 +90,7 @@ const reclamoSchema = new Schema<ReclamoDocument>(
 )
 
 reclamoSchema.index({ sedeCodexHR: 1 })
+reclamoSchema.index({ sedeId: 1, createdAt: -1 })
 reclamoSchema.index({ tipoSolicitud: 1 })
 reclamoSchema.index({ createdAt: -1 })
 

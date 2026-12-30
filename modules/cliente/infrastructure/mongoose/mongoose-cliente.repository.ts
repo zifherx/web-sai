@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ClienteEntity } from "@/modules/cliente/domain/cliente.entity"
 import { type IClienteRepository } from "@/modules/cliente/domain/cliente.repository"
 import { type ClienteDocument } from "@/modules/cliente/infrastructure/mongoose/cliente.schema"
 import { type IClienteUpsertPort } from "@/shared/domain/ports/cliente-upsert.repository"
+import { refId } from "@/shared/infrastructure/mongoose/populated"
 import { type Model } from "mongoose"
 
 export class MongooseClienteRepository
@@ -12,7 +12,7 @@ export class MongooseClienteRepository
 
   private toEntity(doc: ClienteDocument): ClienteEntity {
     return new ClienteEntity(
-      (doc._id as any).toString(),
+      refId(doc._id),
       doc.name,
       doc.tipoDocumento,
       doc.numeroDocumento,

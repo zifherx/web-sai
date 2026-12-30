@@ -1,6 +1,6 @@
-import { BottomBar } from "@/components/modules/(footer)/Bootom-Bar"
-import { ContentFooter } from "@/components/modules/(footer)/Content-Footer"
-import { LogoFooter } from "@/components/modules/(footer)/Logo-Footer"
+import { BottomBar } from "@/components/layout/footer/Bootom-Bar"
+import { ContentFooter } from "@/components/layout/footer/Content-Footer"
+import { LogoFooter } from "@/components/layout/footer/Logo-Footer"
 import { type FOOTER_PROPS } from "@/types"
 
 export function Footer({

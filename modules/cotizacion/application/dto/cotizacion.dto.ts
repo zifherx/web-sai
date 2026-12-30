@@ -26,6 +26,7 @@ export const CreateCotizacionSchema = z.object({
   utmMedium: z.string().optional(),
   utmCampaign: z.string().optional(),
   utmTerm: z.string().optional(),
+  utmContent: z.string().optional(),
   urlCampana: z.string().optional(),
 })
 
@@ -57,6 +58,7 @@ export type CotizacionResponseDTO = {
   utmMedium?: string
   utmCampaign?: string
   utmTerm?: string
+  utmContent?: string
   urlCampana?: string
   // Populated — presentes en las lecturas
   cliente?: {

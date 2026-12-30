@@ -2,11 +2,11 @@ import {
   type LegalPromotionDTO,
   type UpdateLegalPromotionSettingsDTO,
 } from "@/modules/legal/application/dto/legal.dto"
-import { LEGAL_PROMOTIONS_PATH } from "@/modules/legal/application/legal-public-paths"
+import { promotionPublicPaths } from "@/modules/legal/application/legal-public-paths"
 import { LegalMapper } from "@/modules/legal/application/legal.mapper"
 import { LegalPromotionEntity } from "@/modules/legal/domain/legal-promotion.entity"
-import { LegalPromotionNotFoundError } from "@/modules/legal/domain/legal.errors"
 import { type ILegalPromotionRepository } from "@/modules/legal/domain/legal-promotion.repository"
+import { LegalPromotionNotFoundError } from "@/modules/legal/domain/legal.errors"
 import { type Clock, systemClock } from "@/shared/domain/ports/clock.port"
 import { type IContentCache } from "@/shared/domain/ports/content-cache.port"
 
@@ -27,7 +27,7 @@ export class UpdateLegalPromotionSettingsUseCase {
     if (!updated) throw new LegalPromotionNotFoundError(id)
 
     if (updated.versioned.published) {
-      this.cache.invalidatePaths([LEGAL_PROMOTIONS_PATH])
+      this.cache.invalidatePaths(promotionPublicPaths(updated.slug))
     }
     return LegalMapper.toPromotionDTO(updated, this.clock())
   }

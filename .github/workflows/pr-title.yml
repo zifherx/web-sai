@@ -1,0 +1,34 @@
+name: PR title
+
+# Con squash merge, el título del PR es el commit que queda en develop y la
+# fuente de las notas de release. Va aparte de ci.yml para reaccionar a
+# "edited": al corregir el título, el check se repite sin relanzar todo el CI.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+    branches: [develop, release, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    name: pr-title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: "Validar título: tipo(alcance): descripción"
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$TITLE" | pnpm exec commitlint --verbose
